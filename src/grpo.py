@@ -56,6 +56,23 @@ val_texts = [render(tok, r['expression']) for r in val]
 curve = []
 
 
+class CachedGRPOTrainer(GRPOTrainer):
+    """Sample the GRPO completions in eval mode.
+
+    In train mode, gradient checkpointing switches off the KV cache, so TRL's generate call
+    recomputes the whole sequence for every new token. Qwen2.5 and our LoRA have no dropout,
+    so eval mode samples from the same distribution, only faster.
+    """
+
+    def _generate_and_score_completions(self, inputs):
+        training = self.model.training
+        self.model.eval()
+        try:
+            return super()._generate_and_score_completions(inputs)
+        finally:
+            self.model.train(training)
+
+
 class ValCurve(TrainerCallback):
     """Greedy validation accuracy during training (a learning curve, not model selection)."""
 
@@ -93,7 +110,7 @@ cfg = GRPOConfig(
     fp16=cuda and not bf16, bf16=bf16, gradient_checkpointing=True,
     gradient_checkpointing_kwargs={'use_reentrant': False}, use_vllm=False, use_cpu=not cuda,
     logging_steps=5, save_strategy='no', report_to='none', remove_unused_columns=False, seed=a.seed)
-trainer = GRPOTrainer(model=model, args=cfg, processing_class=tok, train_dataset=ds,
+trainer = CachedGRPOTrainer(model=model, args=cfg, processing_class=tok, train_dataset=ds,
                       reward_funcs=REWARDS[a.reward], callbacks=[ValCurve()])
 if cuda:
     torch.cuda.reset_peak_memory_stats()
