@@ -14,10 +14,11 @@ from pathlib import Path
 
 KINDS = ('add', 'sub', 'mul', 'addmul', 'submul', 'prod')
 LEVEL = {'add': 'easy', 'sub': 'easy', 'mul': 'medium', 'addmul': 'medium',
-         'submul': 'hard', 'prod': 'hard'}
+         'submul': 'hard', 'prod': 'hard', 'prod3': 'held-out'}
 PATTERN = {'add': 'a + b', 'sub': 'a - b', 'mul': 'a * i', 'addmul': 'a + i * j',
-           'submul': '(a - b) * i', 'prod': 'a * b - c'}
+           'submul': '(a - b) * i', 'prod': 'a * b - c', 'prod3': 'A * b - c'}
 SIZES = {'train': 400, 'val': 50, 'test': 100}   # problems per kind
+HARD_SIZE = 100  # held-out split: three-digit A, a type that no model trains on
 SEED = 2026
 DATA = Path(__file__).resolve().parents[1] / 'data'
 
@@ -50,6 +51,9 @@ def sample(kind, rng):
     if kind == 'prod':
         a, b, c = two(), two(), two()
         return f'{a} * {b} - {c}', a * b - c
+    if kind == 'prod3':
+        a, b, c = rng.randint(100, 999), two(), two()
+        return f'{a} * {b} - {c}', a * b - c
     raise ValueError(kind)
 
 
@@ -74,6 +78,15 @@ def build(seed=SEED):
         random.Random(f'{seed}-{name}').shuffle(rows)
         for k, r in enumerate(rows):
             r['id'] = f'{name}_{k:04d}'
+    # Added after the pilot run with its own random stream, so the three splits above are unchanged.
+    rng, seen, hard = random.Random(f'{seed}-hard'), set(), []
+    while len(hard) < HARD_SIZE:
+        expr, ans = sample('prod3', rng)
+        if expr not in seen:
+            seen.add(expr)
+            hard.append({'id': f'hard_{len(hard):04d}', 'kind': 'prod3', 'level': LEVEL['prod3'],
+                         'expression': expr, 'answer': ans})
+    splits['hard'] = hard
     return splits
 
 

@@ -18,6 +18,16 @@ def parse_answer(text):
     return int(match.group(1))
 
 
+def last_integer(text):
+    """Lenient rule used only in the analysis: the last integer anywhere in the text.
+
+    It scores what a model computed even when it ignores the FINAL: format, for example
+    '\\boxed{104}' or a solution cut off after its result line. Commas in numbers are removed.
+    """
+    found = re.findall(r'-?\d+', text.replace(',', ''))
+    return int(found[-1]) if found else INVALID
+
+
 def _texts(completions):
     # TRL passes conversational completions as lists of messages.
     return [c[0]['content'] if isinstance(c, list) else c for c in completions]

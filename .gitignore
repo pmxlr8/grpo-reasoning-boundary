@@ -3,3 +3,5 @@ __pycache__/
 .DS_Store
 kaggle/jobs/
 results_kaggle/*/logs/*.log.tmp
+results/
+results_kaggle/

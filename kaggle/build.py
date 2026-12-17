@@ -33,6 +33,12 @@ for name, b64 in FILES.items():
 out = Path('/kaggle/working/results')
 (out / 'logs').mkdir(parents=True, exist_ok=True)
 (work / 'results').symlink_to(out)
+import tarfile
+for archive in Path('/kaggle/input').rglob('*.tgz'):  # adapters from earlier runs, as results/<run>/adapter
+    with tarfile.open(archive) as z:
+        members = [m for m in z.getmembers() if m.name.startswith('results/') and '..' not in m.name]
+        z.extractall('/kaggle/working', members=members)
+        print('restored', len(members), 'files from', archive.name, flush=True)
 
 subprocess.run([sys.executable, '-m', 'pip', 'uninstall', '-y', '-q', 'torchao'])
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', *REQUIREMENTS], check=True)
@@ -74,7 +80,7 @@ def build(name):
     (folder / 'run.py').write_text(code)
     meta = {'id': f'{plan["user"]}/p3-{name}', 'title': f'p3-{name}', 'code_file': 'run.py', 'language': 'python',
             'kernel_type': 'script', 'is_private': True, 'enable_gpu': True, 'enable_internet': True,
-            'dataset_sources': [], 'competition_sources': [], 'kernel_sources': []}
+            'dataset_sources': plan.get('datasets', []), 'competition_sources': [], 'kernel_sources': []}
     (folder / 'kernel-metadata.json').write_text(json.dumps(meta, indent=2))
     print(f'wrote {folder}/run.py with {len(files)} files and queues of',
           [len(q) for q in plan['queues']], 'jobs')
