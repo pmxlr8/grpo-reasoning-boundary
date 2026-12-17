@@ -1,0 +1,601 @@
+id,kind,level,expression,answer
+test_0000,prod,hard,88 * 36 - 93,3075
+test_0001,submul,hard,(88 - 28) * 4,240
+test_0002,add,easy,71 + 21,92
+test_0003,mul,medium,26 * 3,78
+test_0004,submul,hard,(39 - 15) * 5,120
+test_0005,addmul,medium,20 + 5 * 6,50
+test_0006,sub,easy,56 - 35,21
+test_0007,add,easy,77 + 69,146
+test_0008,mul,medium,81 * 8,648
+test_0009,submul,hard,(53 - 30) * 8,184
+test_0010,addmul,medium,88 + 5 * 6,118
+test_0011,prod,hard,16 * 46 - 31,705
+test_0012,prod,hard,82 * 97 - 46,7908
+test_0013,mul,medium,74 * 8,592
+test_0014,sub,easy,79 - 76,3
+test_0015,add,easy,13 + 23,36
+test_0016,prod,hard,44 * 73 - 33,3179
+test_0017,sub,easy,79 - 61,18
+test_0018,sub,easy,58 - 17,41
+test_0019,sub,easy,92 - 19,73
+test_0020,addmul,medium,59 + 7 * 9,122
+test_0021,add,easy,89 + 98,187
+test_0022,sub,easy,56 - 49,7
+test_0023,submul,hard,(74 - 64) * 7,70
+test_0024,submul,hard,(92 - 83) * 7,63
+test_0025,addmul,medium,66 + 2 * 2,70
+test_0026,add,easy,36 + 10,46
+test_0027,submul,hard,(37 - 11) * 3,78
+test_0028,submul,hard,(66 - 32) * 2,68
+test_0029,add,easy,81 + 87,168
+test_0030,prod,hard,33 * 39 - 48,1239
+test_0031,addmul,medium,97 + 2 * 9,115
+test_0032,submul,hard,(32 - 23) * 5,45
+test_0033,prod,hard,55 * 68 - 40,3700
+test_0034,sub,easy,79 - 62,17
+test_0035,submul,hard,(82 - 46) * 5,180
+test_0036,add,easy,51 + 69,120
+test_0037,sub,easy,53 - 12,41
+test_0038,addmul,medium,54 + 4 * 8,86
+test_0039,addmul,medium,98 + 3 * 2,104
+test_0040,mul,medium,70 * 2,140
+test_0041,submul,hard,(47 - 32) * 2,30
+test_0042,prod,hard,62 * 57 - 96,3438
+test_0043,add,easy,45 + 47,92
+test_0044,submul,hard,(33 - 10) * 6,138
+test_0045,add,easy,40 + 76,116
+test_0046,prod,hard,96 * 89 - 46,8498
+test_0047,mul,medium,87 * 8,696
+test_0048,add,easy,42 + 31,73
+test_0049,mul,medium,51 * 2,102
+test_0050,prod,hard,42 * 93 - 12,3894
+test_0051,add,easy,30 + 24,54
+test_0052,submul,hard,(71 - 44) * 4,108
+test_0053,prod,hard,63 * 62 - 89,3817
+test_0054,add,easy,80 + 31,111
+test_0055,add,easy,24 + 20,44
+test_0056,mul,medium,12 * 6,72
+test_0057,add,easy,71 + 79,150
+test_0058,mul,medium,84 * 5,420
+test_0059,prod,hard,50 * 90 - 81,4419
+test_0060,mul,medium,84 * 4,336
+test_0061,sub,easy,70 - 19,51
+test_0062,mul,medium,11 * 9,99
+test_0063,sub,easy,95 - 85,10
+test_0064,add,easy,99 + 95,194
+test_0065,mul,medium,73 * 5,365
+test_0066,prod,hard,19 * 88 - 42,1630
+test_0067,submul,hard,(82 - 67) * 2,30
+test_0068,addmul,medium,47 + 9 * 6,101
+test_0069,prod,hard,14 * 94 - 96,1220
+test_0070,submul,hard,(86 - 36) * 2,100
+test_0071,add,easy,14 + 55,69
+test_0072,prod,hard,17 * 72 - 41,1183
+test_0073,submul,hard,(69 - 22) * 9,423
+test_0074,add,easy,71 + 16,87
+test_0075,add,easy,18 + 45,63
+test_0076,mul,medium,28 * 3,84
+test_0077,mul,medium,44 * 7,308
+test_0078,sub,easy,75 - 61,14
+test_0079,mul,medium,12 * 7,84
+test_0080,addmul,medium,78 + 3 * 3,87
+test_0081,mul,medium,83 * 7,581
+test_0082,addmul,medium,19 + 8 * 3,43
+test_0083,addmul,medium,93 + 4 * 7,121
+test_0084,sub,easy,26 - 24,2
+test_0085,submul,hard,(77 - 43) * 6,204
+test_0086,sub,easy,52 - 36,16
+test_0087,add,easy,70 + 85,155
+test_0088,addmul,medium,89 + 7 * 6,131
+test_0089,prod,hard,73 * 30 - 29,2161
+test_0090,submul,hard,(79 - 54) * 7,175
+test_0091,submul,hard,(54 - 53) * 5,5
+test_0092,prod,hard,49 * 68 - 70,3262
+test_0093,mul,medium,40 * 6,240
+test_0094,mul,medium,10 * 9,90
+test_0095,mul,medium,71 * 2,142
+test_0096,addmul,medium,16 + 3 * 9,43
+test_0097,sub,easy,65 - 44,21
+test_0098,addmul,medium,49 + 2 * 5,59
+test_0099,prod,hard,92 * 15 - 65,1315
+test_0100,addmul,medium,12 + 3 * 6,30
+test_0101,sub,easy,86 - 14,72
+test_0102,submul,hard,(41 - 23) * 8,144
+test_0103,sub,easy,96 - 46,50
+test_0104,addmul,medium,59 + 3 * 5,74
+test_0105,mul,medium,89 * 2,178
+test_0106,sub,easy,18 - 14,4
+test_0107,add,easy,85 + 16,101
+test_0108,addmul,medium,95 + 8 * 8,159
+test_0109,prod,hard,53 * 64 - 72,3320
+test_0110,submul,hard,(28 - 23) * 5,25
+test_0111,sub,easy,63 - 53,10
+test_0112,addmul,medium,59 + 3 * 2,65
+test_0113,sub,easy,77 - 54,23
+test_0114,sub,easy,90 - 72,18
+test_0115,submul,hard,(41 - 21) * 6,120
+test_0116,sub,easy,56 - 19,37
+test_0117,submul,hard,(84 - 68) * 5,80
+test_0118,addmul,medium,37 + 4 * 7,65
+test_0119,sub,easy,93 - 81,12
+test_0120,add,easy,55 + 72,127
+test_0121,sub,easy,30 - 23,7
+test_0122,addmul,medium,95 + 2 * 4,103
+test_0123,submul,hard,(79 - 33) * 6,276
+test_0124,sub,easy,90 - 13,77
+test_0125,add,easy,63 + 61,124
+test_0126,sub,easy,57 - 39,18
+test_0127,submul,hard,(88 - 46) * 5,210
+test_0128,submul,hard,(99 - 79) * 5,100
+test_0129,addmul,medium,82 + 9 * 2,100
+test_0130,mul,medium,41 * 5,205
+test_0131,mul,medium,82 * 4,328
+test_0132,mul,medium,49 * 3,147
+test_0133,addmul,medium,62 + 4 * 9,98
+test_0134,submul,hard,(93 - 40) * 3,159
+test_0135,mul,medium,65 * 7,455
+test_0136,submul,hard,(58 - 29) * 9,261
+test_0137,submul,hard,(88 - 50) * 3,114
+test_0138,addmul,medium,24 + 9 * 9,105
+test_0139,sub,easy,69 - 45,24
+test_0140,sub,easy,37 - 27,10
+test_0141,addmul,medium,44 + 5 * 5,69
+test_0142,submul,hard,(55 - 19) * 9,324
+test_0143,addmul,medium,12 + 2 * 8,28
+test_0144,addmul,medium,24 + 3 * 3,33
+test_0145,sub,easy,86 - 60,26
+test_0146,sub,easy,34 - 22,12
+test_0147,submul,hard,(79 - 42) * 2,74
+test_0148,prod,hard,87 * 60 - 93,5127
+test_0149,mul,medium,10 * 5,50
+test_0150,prod,hard,98 * 81 - 91,7847
+test_0151,sub,easy,68 - 15,53
+test_0152,prod,hard,69 * 72 - 98,4870
+test_0153,addmul,medium,81 + 7 * 6,123
+test_0154,sub,easy,61 - 17,44
+test_0155,addmul,medium,15 + 9 * 5,60
+test_0156,sub,easy,83 - 46,37
+test_0157,mul,medium,62 * 5,310
+test_0158,add,easy,77 + 12,89
+test_0159,submul,hard,(64 - 18) * 7,322
+test_0160,prod,hard,96 * 58 - 65,5503
+test_0161,addmul,medium,38 + 7 * 9,101
+test_0162,add,easy,20 + 69,89
+test_0163,add,easy,68 + 58,126
+test_0164,mul,medium,39 * 4,156
+test_0165,sub,easy,88 - 30,58
+test_0166,mul,medium,29 * 7,203
+test_0167,submul,hard,(27 - 18) * 2,18
+test_0168,addmul,medium,15 + 6 * 2,27
+test_0169,addmul,medium,78 + 7 * 4,106
+test_0170,prod,hard,56 * 46 - 66,2510
+test_0171,addmul,medium,89 + 9 * 9,170
+test_0172,prod,hard,76 * 13 - 56,932
+test_0173,prod,hard,26 * 69 - 18,1776
+test_0174,sub,easy,31 - 12,19
+test_0175,add,easy,42 + 97,139
+test_0176,mul,medium,47 * 6,282
+test_0177,sub,easy,78 - 44,34
+test_0178,addmul,medium,40 + 5 * 8,80
+test_0179,mul,medium,78 * 5,390
+test_0180,add,easy,60 + 21,81
+test_0181,prod,hard,78 * 52 - 43,4013
+test_0182,sub,easy,85 - 56,29
+test_0183,prod,hard,23 * 63 - 58,1391
+test_0184,submul,hard,(47 - 18) * 6,174
+test_0185,add,easy,34 + 64,98
+test_0186,add,easy,28 + 92,120
+test_0187,add,easy,75 + 50,125
+test_0188,prod,hard,27 * 38 - 71,955
+test_0189,sub,easy,98 - 84,14
+test_0190,submul,hard,(91 - 22) * 5,345
+test_0191,sub,easy,39 - 23,16
+test_0192,submul,hard,(67 - 19) * 2,96
+test_0193,prod,hard,48 * 77 - 24,3672
+test_0194,prod,hard,18 * 30 - 51,489
+test_0195,addmul,medium,12 + 3 * 5,27
+test_0196,submul,hard,(97 - 50) * 2,94
+test_0197,sub,easy,23 - 12,11
+test_0198,addmul,medium,10 + 8 * 5,50
+test_0199,submul,hard,(23 - 22) * 9,9
+test_0200,add,easy,31 + 78,109
+test_0201,sub,easy,94 - 56,38
+test_0202,sub,easy,65 - 16,49
+test_0203,addmul,medium,44 + 4 * 8,76
+test_0204,prod,hard,59 * 67 - 75,3878
+test_0205,prod,hard,98 * 14 - 17,1355
+test_0206,prod,hard,53 * 40 - 90,2030
+test_0207,add,easy,80 + 91,171
+test_0208,prod,hard,21 * 10 - 90,120
+test_0209,addmul,medium,78 + 7 * 2,92
+test_0210,add,easy,43 + 31,74
+test_0211,prod,hard,68 * 11 - 79,669
+test_0212,addmul,medium,43 + 9 * 2,61
+test_0213,sub,easy,49 - 42,7
+test_0214,mul,medium,91 * 8,728
+test_0215,sub,easy,54 - 10,44
+test_0216,mul,medium,40 * 8,320
+test_0217,submul,hard,(55 - 46) * 9,81
+test_0218,mul,medium,50 * 7,350
+test_0219,mul,medium,88 * 8,704
+test_0220,add,easy,31 + 93,124
+test_0221,addmul,medium,58 + 7 * 3,79
+test_0222,mul,medium,19 * 5,95
+test_0223,add,easy,85 + 15,100
+test_0224,addmul,medium,59 + 9 * 8,131
+test_0225,prod,hard,47 * 91 - 87,4190
+test_0226,sub,easy,37 - 26,11
+test_0227,submul,hard,(51 - 31) * 9,180
+test_0228,submul,hard,(31 - 15) * 6,96
+test_0229,prod,hard,49 * 15 - 44,691
+test_0230,sub,easy,88 - 39,49
+test_0231,prod,hard,78 * 29 - 63,2199
+test_0232,add,easy,87 + 91,178
+test_0233,submul,hard,(83 - 42) * 2,82
+test_0234,prod,hard,67 * 97 - 86,6413
+test_0235,submul,hard,(87 - 26) * 6,366
+test_0236,add,easy,75 + 90,165
+test_0237,prod,hard,91 * 79 - 43,7146
+test_0238,addmul,medium,78 + 9 * 4,114
+test_0239,submul,hard,(25 - 14) * 9,99
+test_0240,sub,easy,67 - 27,40
+test_0241,mul,medium,43 * 8,344
+test_0242,submul,hard,(52 - 50) * 7,14
+test_0243,prod,hard,47 * 61 - 96,2771
+test_0244,submul,hard,(83 - 70) * 4,52
+test_0245,mul,medium,84 * 7,588
+test_0246,sub,easy,90 - 66,24
+test_0247,mul,medium,99 * 2,198
+test_0248,sub,easy,78 - 72,6
+test_0249,sub,easy,98 - 85,13
+test_0250,prod,hard,47 * 72 - 58,3326
+test_0251,submul,hard,(71 - 11) * 7,420
+test_0252,submul,hard,(89 - 69) * 7,140
+test_0253,mul,medium,55 * 5,275
+test_0254,add,easy,25 + 52,77
+test_0255,addmul,medium,25 + 6 * 6,61
+test_0256,sub,easy,31 - 25,6
+test_0257,mul,medium,55 * 4,220
+test_0258,mul,medium,28 * 6,168
+test_0259,mul,medium,50 * 8,400
+test_0260,addmul,medium,10 + 7 * 5,45
+test_0261,addmul,medium,96 + 5 * 9,141
+test_0262,sub,easy,60 - 15,45
+test_0263,addmul,medium,29 + 5 * 6,59
+test_0264,sub,easy,93 - 42,51
+test_0265,prod,hard,95 * 38 - 44,3566
+test_0266,addmul,medium,26 + 3 * 3,35
+test_0267,addmul,medium,57 + 5 * 8,97
+test_0268,submul,hard,(43 - 31) * 8,96
+test_0269,add,easy,63 + 15,78
+test_0270,addmul,medium,81 + 2 * 4,89
+test_0271,add,easy,46 + 89,135
+test_0272,addmul,medium,96 + 3 * 2,102
+test_0273,prod,hard,23 * 98 - 64,2190
+test_0274,add,easy,15 + 19,34
+test_0275,add,easy,19 + 99,118
+test_0276,addmul,medium,14 + 3 * 9,41
+test_0277,mul,medium,23 * 8,184
+test_0278,prod,hard,59 * 59 - 44,3437
+test_0279,mul,medium,59 * 6,354
+test_0280,prod,hard,55 * 38 - 66,2024
+test_0281,mul,medium,66 * 5,330
+test_0282,prod,hard,75 * 54 - 33,4017
+test_0283,sub,easy,72 - 34,38
+test_0284,submul,hard,(73 - 62) * 6,66
+test_0285,mul,medium,95 * 9,855
+test_0286,sub,easy,72 - 26,46
+test_0287,submul,hard,(61 - 34) * 7,189
+test_0288,add,easy,92 + 15,107
+test_0289,submul,hard,(87 - 56) * 9,279
+test_0290,prod,hard,30 * 30 - 63,837
+test_0291,sub,easy,25 - 16,9
+test_0292,prod,hard,38 * 30 - 96,1044
+test_0293,add,easy,79 + 77,156
+test_0294,addmul,medium,56 + 7 * 8,112
+test_0295,add,easy,23 + 59,82
+test_0296,add,easy,27 + 23,50
+test_0297,submul,hard,(85 - 26) * 6,354
+test_0298,prod,hard,63 * 97 - 16,6095
+test_0299,sub,easy,32 - 28,4
+test_0300,sub,easy,80 - 56,24
+test_0301,submul,hard,(79 - 75) * 6,24
+test_0302,add,easy,12 + 29,41
+test_0303,addmul,medium,36 + 6 * 6,72
+test_0304,sub,easy,32 - 23,9
+test_0305,submul,hard,(88 - 84) * 5,20
+test_0306,add,easy,70 + 40,110
+test_0307,prod,hard,87 * 91 - 45,7872
+test_0308,submul,hard,(88 - 21) * 5,335
+test_0309,sub,easy,77 - 12,65
+test_0310,addmul,medium,91 + 2 * 8,107
+test_0311,add,easy,77 + 44,121
+test_0312,mul,medium,22 * 4,88
+test_0313,add,easy,66 + 34,100
+test_0314,sub,easy,51 - 50,1
+test_0315,addmul,medium,54 + 4 * 2,62
+test_0316,submul,hard,(90 - 43) * 8,376
+test_0317,prod,hard,18 * 86 - 13,1535
+test_0318,sub,easy,55 - 30,25
+test_0319,submul,hard,(99 - 64) * 8,280
+test_0320,submul,hard,(85 - 59) * 6,156
+test_0321,mul,medium,96 * 5,480
+test_0322,addmul,medium,16 + 9 * 2,34
+test_0323,mul,medium,86 * 5,430
+test_0324,prod,hard,97 * 99 - 79,9524
+test_0325,sub,easy,90 - 61,29
+test_0326,sub,easy,92 - 25,67
+test_0327,addmul,medium,21 + 9 * 9,102
+test_0328,add,easy,24 + 85,109
+test_0329,mul,medium,79 * 6,474
+test_0330,add,easy,42 + 12,54
+test_0331,mul,medium,85 * 7,595
+test_0332,prod,hard,22 * 23 - 46,460
+test_0333,add,easy,98 + 41,139
+test_0334,submul,hard,(89 - 44) * 9,405
+test_0335,mul,medium,62 * 4,248
+test_0336,addmul,medium,40 + 6 * 4,64
+test_0337,addmul,medium,75 + 9 * 9,156
+test_0338,add,easy,68 + 61,129
+test_0339,addmul,medium,44 + 6 * 6,80
+test_0340,mul,medium,53 * 4,212
+test_0341,mul,medium,70 * 7,490
+test_0342,prod,hard,34 * 20 - 41,639
+test_0343,submul,hard,(40 - 15) * 8,200
+test_0344,prod,hard,65 * 65 - 50,4175
+test_0345,sub,easy,82 - 24,58
+test_0346,prod,hard,17 * 99 - 92,1591
+test_0347,add,easy,80 + 95,175
+test_0348,sub,easy,90 - 40,50
+test_0349,submul,hard,(63 - 21) * 8,336
+test_0350,addmul,medium,55 + 7 * 8,111
+test_0351,sub,easy,47 - 11,36
+test_0352,add,easy,38 + 55,93
+test_0353,sub,easy,61 - 15,46
+test_0354,prod,hard,98 * 46 - 89,4419
+test_0355,submul,hard,(31 - 10) * 8,168
+test_0356,add,easy,73 + 37,110
+test_0357,add,easy,98 + 69,167
+test_0358,mul,medium,10 * 7,70
+test_0359,submul,hard,(72 - 52) * 3,60
+test_0360,addmul,medium,53 + 4 * 4,69
+test_0361,prod,hard,61 * 95 - 46,5749
+test_0362,prod,hard,51 * 88 - 22,4466
+test_0363,submul,hard,(73 - 64) * 4,36
+test_0364,add,easy,61 + 40,101
+test_0365,mul,medium,41 * 4,164
+test_0366,prod,hard,73 * 17 - 62,1179
+test_0367,mul,medium,32 * 2,64
+test_0368,addmul,medium,69 + 5 * 5,94
+test_0369,mul,medium,86 * 2,172
+test_0370,submul,hard,(70 - 30) * 4,160
+test_0371,mul,medium,37 * 4,148
+test_0372,addmul,medium,82 + 5 * 2,92
+test_0373,mul,medium,75 * 8,600
+test_0374,submul,hard,(84 - 11) * 4,292
+test_0375,submul,hard,(64 - 61) * 8,24
+test_0376,prod,hard,36 * 69 - 22,2462
+test_0377,sub,easy,58 - 36,22
+test_0378,sub,easy,68 - 11,57
+test_0379,add,easy,68 + 88,156
+test_0380,sub,easy,72 - 69,3
+test_0381,sub,easy,44 - 38,6
+test_0382,add,easy,57 + 20,77
+test_0383,mul,medium,93 * 4,372
+test_0384,submul,hard,(68 - 56) * 4,48
+test_0385,mul,medium,71 * 9,639
+test_0386,prod,hard,42 * 67 - 69,2745
+test_0387,add,easy,67 + 82,149
+test_0388,submul,hard,(92 - 85) * 7,49
+test_0389,submul,hard,(29 - 27) * 7,14
+test_0390,addmul,medium,29 + 2 * 4,37
+test_0391,prod,hard,82 * 12 - 35,949
+test_0392,addmul,medium,95 + 6 * 3,113
+test_0393,submul,hard,(82 - 17) * 6,390
+test_0394,sub,easy,59 - 32,27
+test_0395,mul,medium,56 * 8,448
+test_0396,prod,hard,87 * 23 - 27,1974
+test_0397,add,easy,70 + 43,113
+test_0398,add,easy,25 + 82,107
+test_0399,prod,hard,85 * 17 - 32,1413
+test_0400,mul,medium,44 * 8,352
+test_0401,prod,hard,49 * 13 - 68,569
+test_0402,addmul,medium,17 + 4 * 6,41
+test_0403,sub,easy,42 - 29,13
+test_0404,submul,hard,(52 - 16) * 7,252
+test_0405,sub,easy,43 - 38,5
+test_0406,add,easy,85 + 19,104
+test_0407,prod,hard,21 * 60 - 97,1163
+test_0408,sub,easy,53 - 16,37
+test_0409,mul,medium,40 * 3,120
+test_0410,sub,easy,27 - 22,5
+test_0411,submul,hard,(94 - 86) * 9,72
+test_0412,add,easy,29 + 49,78
+test_0413,prod,hard,25 * 76 - 92,1808
+test_0414,mul,medium,76 * 2,152
+test_0415,addmul,medium,52 + 6 * 2,64
+test_0416,add,easy,18 + 77,95
+test_0417,add,easy,59 + 14,73
+test_0418,prod,hard,54 * 92 - 56,4912
+test_0419,sub,easy,69 - 25,44
+test_0420,submul,hard,(91 - 28) * 8,504
+test_0421,add,easy,79 + 31,110
+test_0422,mul,medium,56 * 9,504
+test_0423,submul,hard,(99 - 59) * 6,240
+test_0424,prod,hard,79 * 39 - 66,3015
+test_0425,mul,medium,57 * 3,171
+test_0426,add,easy,27 + 47,74
+test_0427,mul,medium,46 * 2,92
+test_0428,addmul,medium,99 + 4 * 7,127
+test_0429,mul,medium,46 * 3,138
+test_0430,mul,medium,74 * 4,296
+test_0431,sub,easy,76 - 59,17
+test_0432,mul,medium,39 * 2,78
+test_0433,mul,medium,84 * 2,168
+test_0434,mul,medium,44 * 4,176
+test_0435,add,easy,72 + 41,113
+test_0436,mul,medium,15 * 2,30
+test_0437,sub,easy,48 - 11,37
+test_0438,add,easy,93 + 93,186
+test_0439,prod,hard,24 * 82 - 39,1929
+test_0440,sub,easy,92 - 70,22
+test_0441,prod,hard,50 * 26 - 89,1211
+test_0442,add,easy,68 + 44,112
+test_0443,sub,easy,75 - 24,51
+test_0444,mul,medium,27 * 7,189
+test_0445,submul,hard,(57 - 46) * 8,88
+test_0446,add,easy,32 + 36,68
+test_0447,addmul,medium,87 + 3 * 6,105
+test_0448,addmul,medium,40 + 3 * 9,67
+test_0449,mul,medium,52 * 3,156
+test_0450,add,easy,77 + 22,99
+test_0451,add,easy,13 + 80,93
+test_0452,add,easy,81 + 51,132
+test_0453,mul,medium,56 * 2,112
+test_0454,add,easy,35 + 16,51
+test_0455,addmul,medium,55 + 6 * 5,85
+test_0456,sub,easy,51 - 42,9
+test_0457,sub,easy,33 - 26,7
+test_0458,submul,hard,(78 - 27) * 2,102
+test_0459,submul,hard,(51 - 29) * 4,88
+test_0460,prod,hard,37 * 23 - 96,755
+test_0461,prod,hard,61 * 78 - 14,4744
+test_0462,submul,hard,(82 - 62) * 9,180
+test_0463,sub,easy,98 - 51,47
+test_0464,mul,medium,52 * 4,208
+test_0465,sub,easy,92 - 75,17
+test_0466,mul,medium,39 * 3,117
+test_0467,addmul,medium,33 + 3 * 5,48
+test_0468,sub,easy,81 - 67,14
+test_0469,sub,easy,60 - 47,13
+test_0470,submul,hard,(31 - 10) * 5,105
+test_0471,sub,easy,57 - 10,47
+test_0472,sub,easy,91 - 19,72
+test_0473,prod,hard,31 * 18 - 71,487
+test_0474,mul,medium,32 * 8,256
+test_0475,mul,medium,89 * 9,801
+test_0476,prod,hard,17 * 82 - 81,1313
+test_0477,mul,medium,21 * 2,42
+test_0478,prod,hard,91 * 68 - 77,6111
+test_0479,prod,hard,72 * 42 - 33,2991
+test_0480,submul,hard,(50 - 34) * 9,144
+test_0481,addmul,medium,43 + 5 * 6,73
+test_0482,addmul,medium,56 + 3 * 3,65
+test_0483,sub,easy,25 - 20,5
+test_0484,addmul,medium,98 + 9 * 2,116
+test_0485,addmul,medium,10 + 5 * 8,50
+test_0486,add,easy,31 + 77,108
+test_0487,mul,medium,19 * 9,171
+test_0488,prod,hard,43 * 77 - 57,3254
+test_0489,mul,medium,91 * 9,819
+test_0490,mul,medium,33 * 4,132
+test_0491,addmul,medium,23 + 8 * 9,95
+test_0492,sub,easy,50 - 25,25
+test_0493,add,easy,14 + 37,51
+test_0494,submul,hard,(28 - 14) * 2,28
+test_0495,submul,hard,(41 - 35) * 7,42
+test_0496,addmul,medium,54 + 7 * 2,68
+test_0497,sub,easy,37 - 23,14
+test_0498,submul,hard,(92 - 77) * 5,75
+test_0499,prod,hard,54 * 41 - 69,2145
+test_0500,add,easy,24 + 67,91
+test_0501,addmul,medium,53 + 6 * 2,65
+test_0502,prod,hard,27 * 86 - 66,2256
+test_0503,prod,hard,24 * 56 - 33,1311
+test_0504,sub,easy,90 - 39,51
+test_0505,add,easy,14 + 20,34
+test_0506,submul,hard,(49 - 19) * 9,270
+test_0507,submul,hard,(99 - 36) * 4,252
+test_0508,prod,hard,11 * 86 - 89,857
+test_0509,submul,hard,(84 - 68) * 4,64
+test_0510,addmul,medium,92 + 2 * 9,110
+test_0511,submul,hard,(93 - 17) * 8,608
+test_0512,add,easy,91 + 44,135
+test_0513,prod,hard,91 * 72 - 74,6478
+test_0514,addmul,medium,33 + 7 * 9,96
+test_0515,add,easy,60 + 11,71
+test_0516,mul,medium,94 * 8,752
+test_0517,addmul,medium,26 + 7 * 2,40
+test_0518,addmul,medium,85 + 2 * 5,95
+test_0519,submul,hard,(99 - 94) * 9,45
+test_0520,addmul,medium,18 + 2 * 7,32
+test_0521,submul,hard,(76 - 65) * 4,44
+test_0522,add,easy,57 + 37,94
+test_0523,prod,hard,43 * 95 - 97,3988
+test_0524,submul,hard,(77 - 61) * 6,96
+test_0525,mul,medium,77 * 4,308
+test_0526,submul,hard,(99 - 54) * 9,405
+test_0527,addmul,medium,76 + 8 * 2,92
+test_0528,submul,hard,(85 - 23) * 5,310
+test_0529,addmul,medium,28 + 9 * 6,82
+test_0530,add,easy,14 + 34,48
+test_0531,mul,medium,66 * 2,132
+test_0532,mul,medium,30 * 5,150
+test_0533,add,easy,65 + 84,149
+test_0534,prod,hard,76 * 64 - 40,4824
+test_0535,sub,easy,38 - 21,17
+test_0536,prod,hard,36 * 18 - 12,636
+test_0537,mul,medium,42 * 4,168
+test_0538,add,easy,24 + 23,47
+test_0539,sub,easy,34 - 15,19
+test_0540,add,easy,71 + 76,147
+test_0541,sub,easy,98 - 14,84
+test_0542,submul,hard,(86 - 56) * 2,60
+test_0543,mul,medium,69 * 6,414
+test_0544,add,easy,37 + 35,72
+test_0545,prod,hard,63 * 89 - 85,5522
+test_0546,mul,medium,31 * 8,248
+test_0547,mul,medium,51 * 6,306
+test_0548,mul,medium,22 * 5,110
+test_0549,prod,hard,74 * 57 - 90,4128
+test_0550,prod,hard,88 * 76 - 87,6601
+test_0551,add,easy,69 + 54,123
+test_0552,mul,medium,34 * 9,306
+test_0553,prod,hard,43 * 70 - 96,2914
+test_0554,prod,hard,46 * 82 - 32,3740
+test_0555,addmul,medium,56 + 4 * 8,88
+test_0556,prod,hard,31 * 86 - 17,2649
+test_0557,prod,hard,23 * 90 - 58,2012
+test_0558,addmul,medium,92 + 4 * 3,104
+test_0559,mul,medium,53 * 5,265
+test_0560,addmul,medium,68 + 5 * 5,93
+test_0561,addmul,medium,43 + 5 * 4,63
+test_0562,addmul,medium,33 + 8 * 3,57
+test_0563,submul,hard,(92 - 29) * 9,567
+test_0564,prod,hard,20 * 19 - 96,284
+test_0565,sub,easy,99 - 76,23
+test_0566,add,easy,92 + 65,157
+test_0567,addmul,medium,44 + 6 * 3,62
+test_0568,sub,easy,46 - 37,9
+test_0569,submul,hard,(53 - 14) * 5,195
+test_0570,add,easy,10 + 41,51
+test_0571,prod,hard,22 * 33 - 30,696
+test_0572,add,easy,58 + 71,129
+test_0573,add,easy,46 + 56,102
+test_0574,submul,hard,(87 - 44) * 3,129
+test_0575,add,easy,87 + 76,163
+test_0576,add,easy,47 + 21,68
+test_0577,addmul,medium,38 + 8 * 8,102
+test_0578,addmul,medium,13 + 2 * 5,23
+test_0579,addmul,medium,40 + 6 * 8,88
+test_0580,submul,hard,(71 - 66) * 4,20
+test_0581,prod,hard,91 * 86 - 68,7758
+test_0582,addmul,medium,73 + 3 * 9,100
+test_0583,addmul,medium,90 + 3 * 8,114
+test_0584,prod,hard,34 * 47 - 24,1574
+test_0585,sub,easy,53 - 28,25
+test_0586,submul,hard,(33 - 29) * 3,12
+test_0587,add,easy,55 + 96,151
+test_0588,mul,medium,68 * 8,544
+test_0589,mul,medium,27 * 4,108
+test_0590,addmul,medium,21 + 2 * 2,25
+test_0591,add,easy,86 + 33,119
+test_0592,addmul,medium,71 + 4 * 4,87
+test_0593,mul,medium,43 * 9,387
+test_0594,add,easy,90 + 81,171
+test_0595,submul,hard,(67 - 54) * 8,104
+test_0596,mul,medium,44 * 3,132
+test_0597,addmul,medium,10 + 6 * 7,52
+test_0598,sub,easy,37 - 32,5
+test_0599,prod,hard,76 * 70 - 17,5303
