@@ -42,7 +42,7 @@ Yue et al.~\cite{yue} report that reinforcement learning with verifiable rewards
 \end{abstract}
 
 \section{Introduction}
-GRPO-style training with a verifiable reward is now the standard recipe for reasoning in language models \cite{shao}. Whether this training teaches new solutions or only reweights solutions the model could already sample is still debated. Yue et al.~\cite{yue} compare base and RL-trained models with \pk{k}, the probability that at least one of $k$ samples is correct. RL models win at $k{=}1$ while base models win at large $k$, so they argue that current RL narrows the set of solvable problems while making the remaining ones more reliable.
+GRPO-style training with a verifiable reward is widely used to train reasoning in language models \cite{shao}. Whether this training teaches new solutions or only reweights solutions the model could already sample is still debated. Yue et al.~\cite{yue} compare base and RL-trained models with \pk{k}, the probability that at least one of $k$ samples is correct. RL models win at $k{=}1$ while base models win at large $k$, so they argue that current RL narrows the set of solvable problems while making the remaining ones more reliable.
 
 Our Project~2 gave a small hint in the same direction. GRPO on \model{} could not teach a tens-and-ones split for two-digit products, because the model never produced that split in 2,400 samples, while SFT on a few worked solutions taught it at once. This project tests the claim directly and asks three questions.
 

@@ -64,4 +64,10 @@ PLANS = {
         [('curve_G16_s1', 'python src/grpo.py --seed 1 --G 16 --P 2 --out results/curves/G16_s1')],
         [('curve_G4_s1', 'python src/grpo.py --seed 1 --G 4 --P 8 --out results/curves/G4_s1')],
     ]},
+    # G = 8 with 2 prompts per step (16 completions), the same prompts per step as G = 16. This separates the
+    # group size from the number of distinct prompts, which change together in the main group-size study.
+    'deconf': {'user': 'pmxlr8', 'queues': [
+        rl('base', 1, extra='--G 8 --P 2 ', tag='_G8p2'),
+        rl('base', 2, extra='--G 8 --P 2 ', tag='_G8p2'),
+    ]},
 }
