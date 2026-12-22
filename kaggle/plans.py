@@ -49,4 +49,19 @@ PLANS = {
         sft(50, s) + rl('sft50', s) + sft(200, s) + rl('sft200', s) + sft(1600, s) + rl('sft1600', s)
         for s in (2, 3)
     ]},
+    # Base model with a 384-token budget (the stage2a attempt ran out of memory at 1,024 sequences per call).
+    # The 600 test problems are split over the two GPUs; analyze.py joins the two halves.
+    'stage3long': {'user': 'pmxlr8', 'queues': [
+        [('base_long_a', 'python src/passk.py --splits test --max_new 384 --batch 512 --start 0 --limit 300 '
+                         '--tag long_a --out_dir results/base')],
+        [('base_long_b', 'python src/passk.py --splits test --max_new 384 --batch 512 --start 300 --limit 300 '
+                         '--tag long_b --out_dir results/base'),
+         ('base_long_hard', 'python src/passk.py --splits hard --max_new 384 --batch 512 --tag long --out_dir results/base')],
+    ]},
+    # Training curves only (reward and completion length per step), repeated after fixing the metric
+    # logging in grpo.py. Same settings as base_rl_G16_s1 and base_rl_G4_s1; not evaluated with pass@k.
+    'curves': {'user': 'pmxlr8', 'queues': [
+        [('curve_G16_s1', 'python src/grpo.py --seed 1 --G 16 --P 2 --out results/curves/G16_s1')],
+        [('curve_G4_s1', 'python src/grpo.py --seed 1 --G 4 --P 8 --out results/curves/G4_s1')],
+    ]},
 }

@@ -1,0 +1,219 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[top=.73in,bottom=.83in,left=.76in,right=.76in,columnsep=.30in]{geometry}
+\usepackage{times,amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!44!black,
+pdftitle={Sharpening or Expanding? GRPO, Group Size and Supervised Warm Starts on Arithmetic},
+pdfauthor={Pranjal Mishra}]{hyperref}
+\input{tables}
+\input{numbers}
+\renewcommand{\ttdefault}{cmtt}
+\setlength{\parindent}{1em}
+\setlength{\tabcolsep}{3.4pt}
+\setlength{\textfloatsep}{11pt plus 1pt minus 2pt}
+\setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.06}
+\renewcommand{\topfraction}{.93}
+\renewcommand{\dbltopfraction}{.93}
+\renewcommand{\textfraction}{.06}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=8000
+\widowpenalty=8000
+\newcommand{\model}{Qwen2.5-0.5B-Instruct}
+\newcommand{\pk}[1]{pass@#1}
+\begin{document}
+\twocolumn[{
+\begin{center}
+{\LARGE\bfseries Sharpening or Expanding? GRPO, Group Size and\\[3pt]
+Supervised Warm Starts on Multi-Step Arithmetic\par}
+\vspace{10pt}
+{\large Pranjal Mishra (pm4084)\par}
+\vspace{4pt}
+New York University, Tandon School of Engineering\\[2pt]
+CS-GY 6953 Deep Learning, Fall 2026 \quad $\cdot$ \quad Project 3\\[4pt]
+\url{https://github.com/pmxlr8/grpo-reasoning-boundary}
+\end{center}
+\vspace{5pt}
+}]
+
+\begin{abstract}
+Yue et al.~\cite{yue} report that reinforcement learning with verifiable rewards raises \pk{1} but not the set of problems a model can solve when many samples are drawn: at large $k$, the base model's \pk{k} catches up and overtakes. We test this claim on \model{} and six types of integer arithmetic, where every answer can be checked exactly. We generate our own data, fine-tune a rank-8 LoRA with GRPO and estimate \pk{k} for $k\le 64$ from 64 samples per problem. With group size $G{=}8$, GRPO raises \pk{1} from 0.17 to 0.53, but \pk{64} falls from 0.84 to 0.65 and the curves cross near $k{=}12$, which reproduces the paper's result. The reproduction holds only once we score answers independently of the required output format; under the course parser, the base model scores almost zero and GRPO appears to expand everything. Two controlled studies qualify the finding. At a fixed 32 completions per step, $G{=}16$ avoids the answer-only collapse seen with $G{=}4$ and $G{=}8$ and expands coverage to 580 of 600 test problems. After supervised fine-tuning (SFT) on 50 to 1,600 worked solutions, GRPO adds 0.13 \pk{64} on held-out three-digit problems from the weakest warm start and removes 0.06 from the strongest.
+\end{abstract}
+
+\section{Introduction}
+GRPO-style training with a verifiable reward is now the standard recipe for reasoning in language models \cite{shao}. Whether this training teaches new solutions or only reweights solutions the model could already sample is still debated. Yue et al.~\cite{yue} compare base and RL-trained models with \pk{k}, the probability that at least one of $k$ samples is correct. RL models win at $k{=}1$ while base models win at large $k$, so they argue that current RL narrows the set of solvable problems while making the remaining ones more reliable.
+
+Our Project~2 gave a small hint in the same direction. GRPO on \model{} could not teach a tens-and-ones split for two-digit products, because the model never produced that split in 2,400 samples, while SFT on a few worked solutions taught it at once. This project tests the claim directly and asks three questions.
+
+\textbf{Q1 (reproduction).} Does GRPO from the base model raise \pk{1} and lower \pk{k} at large $k$?
+\textbf{Q2 (exploration).} With the number of completions per step fixed, does the GRPO group size change the answer?
+\textbf{Q3 (warm start).} When GRPO starts from SFT on 50, 200 or 1,600 worked solutions, does it add problems that the SFT model could not solve, in particular on a held-out problem type?
+
+The answer to Q1 is yes, but only once the measurement separates format from arithmetic. The answer to Q2 is that the group size decides the outcome in our setting: small groups collapse to answer-only outputs and narrow coverage, while $G{=}16$ widens it. For Q3, GRPO helps on held-out problems after a weak warm start and hurts slightly after a strong one.
+
+\section{Related work}
+\textbf{GRPO and RL with verifiable rewards.} GRPO \cite{shao} drops the critic of PPO and normalizes each completion's reward against the other completions for the same prompt. A group whose completions all receive the same reward gives no gradient, so the method depends on the policy sampling both good and bad answers.
+
+\textbf{The reasoning boundary.} Yue et al.~\cite{yue} evaluate RL-trained models from several families on math, code and visual reasoning benchmarks and compare \pk{k} up to large $k$. The RL models' solutions already appear in the base model's samples, and base \pk{k} overtakes RL at large $k$. Distillation from a stronger model, in contrast, adds new solutions. Our SFT on programmatic worked solutions plays the role of distillation.
+
+\textbf{SFT versus RL.} Chu et al.~\cite{chu} compare SFT and RL on rule variants and visual variants of a card game and a navigation task. RL generalized to unseen variants, SFT tended to memorize, and SFT was still needed to stabilize the output format before RL. Our held-out split, three-digit instead of two-digit factors, is a small version of this out-of-distribution test.
+
+\textbf{Measurement.} We use the unbiased \pk{k} estimator of Chen et al.~\cite{chen}: from $n$ samples with $c$ correct, $\widehat{\text{pass@}k} = 1 - \binom{n-c}{k}/\binom{n}{k}$. We train LoRA adapters \cite{lora} with TRL \cite{trl} and PEFT \cite{peft}.
+
+\section{Method}
+\subsection{Task and data}
+A generator (\texttt{src/data.py}) produces six expression types used in our Project~2 course data \cite{course}: $a{+}b$, $a{-}b$, $a{\times}i$, $a{+}i{\times}j$, $(a{-}b){\times}i$ and $a{\times}b{-}c$, with two-digit $a,b,c$, digits $i,j\in\{2,\dots,9\}$ and non-negative answers. Each type has 400 training, 50 validation and 100 test problems, 3,300 in total, and no expression appears in two splits. A held-out split has 100 problems of a seventh type, $A{\times}b{-}c$ with a three-digit $A$. No model trains on it. It uses the same procedure as $a{\times}b{-}c$ with larger partial products. Labels are computed by the generator, since the data are synthetic.
+
+\subsection{Model and prompt}
+All conditions use frozen \model{} \cite{qwen} with a rank-8 LoRA ($\alpha{=}16$) on the query, value and output projections, 884,736 trainable parameters. One fixed system prompt is used for training and evaluation: \emph{``Solve the arithmetic expression. Write the equations step by step. For a two-digit multiplier, work with its tens and ones digits separately. End with a separate line FINAL: followed by the integer answer.''} The user turn is the expression.
+
+\subsection{SFT warm starts}
+For $n\in\{50,200,1600\}$ we pick $n$ training problems balanced over the six types and write a worked solution for each (\texttt{src/targets.py}), for example \texttt{88 * 30 = 2640}, \texttt{88 * 6 = 528}, \texttt{2640 + 528 = 3168}, \texttt{3168 - 93 = 3075}, \texttt{FINAL: 3075}. Every run takes 150 AdamW steps of 16 sequences with learning rate $10^{-4}$ and a cosine schedule, so the three sizes see the same number of training sequences. The loss covers only the response tokens.
+
+\subsection{GRPO}
+We use TRL~0.18.1 for 200 steps. Each step samples $P$ prompts and $G$ completions per prompt with $P\cdot G{=}32$, at temperature 1.0 with at most 128 new tokens. The learning rate is $2{\times}10^{-5}$ after 10 warm-up steps, there is no KL term and each batch is used for one update. The reward is the course reward: 1 for a correct answer, 0.1 for a well-formatted wrong answer and 0 for an answer the parser rejects. The main runs use $G{=}8$ ($P{=}4$). The group-size study uses $G{=}4$ ($P{=}8$) and $G{=}16$ ($P{=}2$). We keep the final adapter in every run and never select checkpoints on validation accuracy. Validation accuracy is only recorded every 25 steps as a learning curve. GRPO starts from a fresh LoRA (equal to the base model) or from an SFT adapter. We sample the GRPO completions with the model in evaluation mode, so that generation can use the KV cache while gradient checkpointing is on. The model and the LoRA have no dropout, so the sampling distribution does not change.
+
+\subsection{Evaluation}
+For each model we draw 64 samples per problem at temperature 0.6 and top-$p$ 0.95, the setting of Yue et al., with at most 128 new tokens, plus one greedy answer. We report \pk{k} for $k\in\{1,\dots,64\}$ and \emph{coverage}, the number of problems with at least one correct sample. For a GRPO model we also count problems \emph{gained} (no correct sample before GRPO, at least one after) and \emph{lost}.
+
+We score answers with two rules. The \emph{strict} rule is the course parser \cite{course}, which requires a last line \texttt{FINAL: <integer>}. The \emph{lenient} rule takes the last integer anywhere in the output. It credits a base-model answer such as \texttt{\textbackslash boxed\{104\}} that ignores the requested format. For trained models the two rules agree almost exactly, because they always use the format.
+
+Main conditions use three seeds (1, 2, 3) for SFT and GRPO, and the group-size study uses two. We report means and sample standard deviations over seeds. All runs used Kaggle sessions with two Tesla T4 GPUs, one job per GPU. One GRPO run took 11 to 20 minutes, one SFT run 83 seconds and one evaluation 6 to 43 minutes, depending on output length.
+
+\section{Results}
+\begin{table*}[t]
+\centering
+\caption{Main results, means $\pm$ standard deviation over seeds. Test columns use the 600 test problems; held-out columns use the 100 $A{\times}b{-}c$ problems with strict scoring. Coverage counts test problems with at least one correct sample in 64 under the lenient rule. GRPO uses 32 completions per step in every row.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llc cccc c cc}
+\toprule
+ & & & \multicolumn{2}{c}{Test, strict} & \multicolumn{2}{c}{Test, lenient} & & \multicolumn{2}{c}{Held-out, strict} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){9-10}
+Start & GRPO & Seeds & Greedy & \pk{1} & \pk{1} & \pk{64} & Coverage & \pk{1} & \pk{64} \\
+\midrule
+\MainRows
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.86\textwidth]{../figures/base_vs_grpo.png}
+\caption{\pk{k} on the 600 test problems for the base model and for GRPO from the base model. Left: course parser. Right: last integer in the output. Under the lenient rule, GRPO with $G{=}8$ leads up to $k{=}8$ and the base model leads from $k{=}16$. GRPO with $G{=}16$ stays above the base model at every $k$.}
+\label{fig:base}
+\end{figure*}
+
+\subsection{Q1: GRPO from the base model}
+Table~\ref{tab:main} and Figure~\ref{fig:base} show the result. Under the course parser, the base model is almost never correct: greedy accuracy is 0.000 and \pk{64} is 0.278. A look at its samples explains this (Table~\ref{tab:examples}). The model writes long Markdown derivations with \LaTeX{} and often ends with a boxed answer. In \BaseTruncated{} of its samples the 128-token limit cuts the derivation before any final line. Under the strict rule, GRPO with $G{=}8$ raises \pk{1} to 0.528 and \pk{64} to 0.644, so RL appears to expand the solvable set at every $k$.
+
+Under the lenient rule the picture reverses at large $k$. The base model reaches \pk{1} 0.171 and \pk{64} 0.835 and solves 501 of 600 test problems at least once, while GRPO with $G{=}8$ reaches 0.528 and 0.646 and covers $387\pm8$ problems. The curves cross between $k{=}8$ and $k{=}16$. Per problem, GRPO gained 72 problems and lost $186\pm8$ across seeds. The losses sit in the multi-step types: the base model's \pk{64} on $(a{-}b){\times}i$, $a{+}i{\times}j$ and $a{\times}b{-}c$ is 1.00, 1.00 and 0.73, against 0.35, 0.46 and 0.09 after GRPO. This is the effect described by Yue et al.: RL concentrates probability on fewer answers and makes them reliable, while the base model, sampled 64 times, still finds more of them. \LongBudgetSentence
+
+\begin{table}[t]
+\centering
+\caption{One sample from each model for the test problem $88{\times}36{-}93 = 3075$ (seed 1), with the number of correct samples out of 64 under the strict rule. The base sample is correct only under the lenient rule.}
+\label{tab:examples}
+\footnotesize
+\begin{tabular}{@{}p{.23\columnwidth}p{.6\columnwidth}r@{}}
+\toprule
+Model & Sample (line breaks as $\mid$) & Correct \\
+\midrule
+Base & \texttt{To solve \dots\ 88 \textbackslash times 36 = 3168 \dots\ 3168 - 93 = 3075 \dots\ \textbackslash boxed\{3075\}} & 0 \\
+GRPO, $G{=}8$ & \texttt{FINAL: 2824} & 0 \\
+GRPO, $G{=}16$ & \texttt{88 * 36 - 93 = 3168 - 93 = 3075 $\mid$ FINAL: 3075} & 64 \\
+SFT 200 & \texttt{88 * 30 = 2640 $\mid$ 88 * 6 = 528 $\mid$ 2640 + 528 = 3168 $\mid$ 3168 - 93 = 3075 $\mid$ FINAL: 3075} & 64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Q2: Group size}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{../figures/transitions.png}
+\caption{Correct samples out of 64 per problem, before (x-axis) and after (y-axis) GRPO, seed 1. Points above the diagonal improved. With $G{=}8$ many problems fall to zero; with $G{=}16$ almost all move to the top. On the held-out split, GRPO moves most points up after SFT on 50 examples and spreads them on both sides after SFT on 1,600.}
+\label{fig:transitions}
+\end{figure*}
+
+The collapse in Q1 has a simple form. After about 60 GRPO steps with $G{=}8$, the mean completion shrinks from about 110 tokens to 7, and the model answers every problem with a single line such as \texttt{FINAL: 2824}. Answer-only guessing is exactly right for one-step problems, where \pk{1} rises to 0.97 to 1.00, and almost always wrong for products ($a{\times}b{-}c$ \pk{1} 0.00). In the training log, the mean reward jumps from 0.05 to about 0.5 in the same steps (Figure~\ref{fig:training}).
+
+Changing only the group size, with 32 completions per step in each case, gives a different model. $G{=}4$ collapses in the same way as $G{=}8$ (\pk{64} $0.661\pm0.006$). $G{=}16$ does not: its outputs keep one line of working, for example \texttt{88 * 36 - 93 = 3168 - 93 = 3075}, and it reaches \pk{1} 0.909 and \pk{64} 0.966 on the test split, with 580 problems covered (86 gained, 8 lost) and \pk{64} 0.460 on the held-out split against 0.050 for the base model (0.230 under the lenient rule). Here GRPO clearly expands coverage beyond the base model at every $k$, which disagrees with the general claim of Q1. The two seeds agree within 0.015.
+
+We think the mechanism is the reward variance inside a group. With $G{=}8$ most early groups contain no correct answer, so the only reward difference GRPO can exploit is the 0.1 bonus for a parseable line, and the shortest parseable line wins. With 16 samples per prompt, a group more often contains a correct worked answer worth 1.0, and its advantage outweighs the format shortcut. The comparison has one confound we could not remove in the time available: at a fixed budget, $G{=}16$ sees 2 prompts per step and 400 prompts in total, against 800 for $G{=}8$. Fewer, better-explored prompts helped here.
+
+\subsection{Q3: SFT warm starts}
+\begin{table}[t]
+\centering
+\caption{Effect of GRPO after SFT: the GRPO model minus its own SFT start, paired by seed (mean $\pm$ s.d. over 3 seeds).}
+\label{tab:delta}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Test, strict} & \multicolumn{2}{c}{Held-out, strict} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Start & $\Delta$\pk{1} & $\Delta$\pk{64} & $\Delta$\pk{1} & $\Delta$\pk{64} \\
+\midrule
+\DeltaRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/sft_size.png}
+\caption{Held-out $A{\times}b{-}c$ problems against the number of SFT examples, before and after GRPO (strict, 3 seeds, error bars are one s.d.).}
+\label{fig:sft}
+\end{figure}
+
+SFT on worked solutions expands coverage far more than GRPO does. Fifty examples raise test greedy accuracy from 0.000 to 0.943 and held-out \pk{64} from 0.050 to 0.597. More SFT data helps mainly on the held-out split, where \pk{64} rises to 0.763 with 200 examples and 0.853 with 1,600 (Figure~\ref{fig:sft}).
+
+GRPO after SFT changes little on the test split, where all models are near the ceiling: paired changes are within $\pm0.02$ (Table~\ref{tab:delta}). On the held-out split, the effect depends on the warm start. After 50 examples, GRPO raises \pk{1} by $0.137\pm0.045$ and \pk{64} by $0.127\pm0.059$, with all three seeds positive. After 200 examples the mean change is zero, with a large spread between seeds. After 1,600 examples GRPO lowers \pk{64} by $0.057\pm0.038$, again in all three seeds, while \pk{1} is unchanged. In the terms of Q1, GRPO expands a weak model's boundary and sharpens a strong model's boundary without improving its single-sample accuracy. Figure~\ref{fig:transitions} shows the per-problem pattern: after 50 SFT examples most held-out problems move up, after 1,600 they spread to both sides.
+
+\subsection{Failure analysis}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.78\textwidth]{../figures/failures.png}
+\caption{Wrong samples by first wrong step (seed 1). ``Plan'': every equation is true but the answer is wrong.}
+\label{fig:failures}
+\end{figure*}
+
+We classified every wrong sample by its first false equation (\texttt{src/failures.py}): format, answer only, a wrong multiplication, addition or subtraction, or a ``plan'' error where all equations are true. Figure~\ref{fig:failures} shows the shares. The two GRPO-from-base models fail for opposite reasons. With $G{=}8$, 99.8\% of wrong answers on $a{\times}b{-}c$ are answer-only guesses. With $G{=}16$, 88\% are wrong one-step two-digit products, because the model learned to write \texttt{a * b - c = p - c} without the tens-and-ones split the prompt asks for.
+
+The SFT models follow the split and fail in its arithmetic. On test products, subtraction is the most common first error (48\% after SFT on 200 examples), as it was in Project~2. On the held-out split, wrong three-digit partial products dominate (41 to 49\%). GRPO after 50 SFT examples cut format errors on the held-out split from 22\% to 17\% of wrong samples, which accounts for part of its gain there. The model had seen no three-digit problem in SFT and sometimes stopped following the format on them. GRPO on two-digit problems made the format more stable.
+
+\section{Discussion}
+\textbf{Agreement with our hypothesis.} We expected Q1 to reproduce, and it did under the standard setting, but the result rests on measurement choices. With the course parser, the base model's format failures hide its arithmetic and the conclusion flips. A pass@k comparison between a base model and a trained model needs a scoring rule that does not require the trained format, and a token budget long enough for the base model's style. We did not expect Q2: a single hyperparameter, the group size, changed GRPO from narrowing to expanding coverage. In our setting, whether RL ``only sharpens'' depends on whether the policy samples enough correct full solutions early in training to outweigh shortcuts in the reward.
+
+\textbf{SFT and RL.} The warm-start study agrees with Yue et al.~on distillation: worked solutions added more solvable problems than any GRPO run. It agrees only in part with Chu et al.: GRPO improved held-out generalization only when SFT was weak, and with 1,600 examples it reduced held-out coverage slightly.
+
+\textbf{Limitations.} The model is small and the task is narrow. The 128-token budget favors short trained outputs over the base model's verbose style, which makes our Q1 crossover conservative. The lenient rule can also miss a correct base answer followed by other numbers. We used one learning rate and 200 steps for all GRPO runs, two or three seeds per condition and 100 held-out problems, so changes below about 0.05 on the held-out split are within seed noise. The group-size study changes prompts per step together with $G$. Because of a logging error that we found after the runs, the per-step reward and length of the GRPO runs after the pilot were not saved, so Figure~\ref{fig:training} uses a repeated run for $G{=}4$ and $G{=}16$. Training itself was not affected.
+
+\textbf{Lessons.} Check what a metric measures before comparing two models with it: the strict-versus-lenient gap was the largest effect in this project. Inspect samples early, since the collapse was obvious from the outputs long before it was clear from the numbers. A shaped reward such as the 0.1 format bonus can create a shortcut that RL finds before it finds the intended behavior.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/training.png}
+\caption{GRPO from the base model, seed 1. Left: greedy validation accuracy. Right: mean completion length per step.}
+\label{fig:training}
+\end{figure}
+
+\section{Conclusion}
+On multi-step arithmetic with a 0.5B model, GRPO from the base model with $G{=}8$ reproduces the reported trade: higher \pk{1}, lower coverage at large $k$. With $G{=}16$, GRPO expands coverage beyond the base model. After SFT, GRPO helps a weak warm start generalize to held-out three-digit problems and slightly narrows a strong one. A natural next step is to separate the group size from the number of prompts per step and to repeat the study with a binary reward.
+
+\section*{Contributions and acknowledgments}
+Pranjal Mishra worked alone on this project. He chose the question, wrote the data generator, SFT, GRPO, evaluation and analysis code, ran all experiments on Kaggle and wrote this report. The answer parser and reward come from the course's Project~2 starter kit \cite{course}. \input{ainote}
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{yue} Y. Yue, Z. Chen, R. Lu, A. Zhao, Z. Wang, S. Song and G. Huang. Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model? \emph{NeurIPS}, 2025. \href{https://arxiv.org/abs/2504.13837}{arXiv:2504.13837}.
+\bibitem{shao} Z. Shao et al. DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. 2024. \href{https://arxiv.org/abs/2402.03300}{arXiv:2402.03300}.
+\bibitem{chu} T. Chu et al. SFT Memorizes, RL Generalizes: A Comparative Study of Foundation Model Post-training. \emph{ICML}, 2025. \href{https://arxiv.org/abs/2501.17161}{arXiv:2501.17161}.
+\bibitem{chen} M. Chen et al. Evaluating Large Language Models Trained on Code. 2021. \href{https://arxiv.org/abs/2107.03374}{arXiv:2107.03374}.
+\bibitem{lora} E. J. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. \emph{ICLR}, 2022. \href{https://arxiv.org/abs/2106.09685}{arXiv:2106.09685}.
+\bibitem{qwen} Qwen Team. \href{https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct}{Qwen2.5-0.5B-Instruct}. Model card and weights, 2024.
+\bibitem{trl} Hugging Face. \href{https://huggingface.co/docs/trl/v0.18.1/grpo_trainer}{TRL GRPO Trainer}, version 0.18.1.
+\bibitem{peft} Hugging Face. \href{https://github.com/huggingface/peft}{PEFT}, version 0.15.2.
+\bibitem{course} NYU Tandon. Deep Learning Project 2 starter kit (answer parser and reward). CS-GY 6953, Fall 2026.
+\end{thebibliography}
+\end{document}

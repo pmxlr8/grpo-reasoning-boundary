@@ -68,9 +68,18 @@ class CachedGRPOTrainer(GRPOTrainer):
         training = self.model.training
         self.model.eval()
         try:
-            return super()._generate_and_score_completions(inputs)
+            out = super()._generate_and_score_completions(inputs)
         finally:
             self.model.train(training)
+        if training:
+            # TRL files these metrics under 'eval' when the model is in eval mode. Move them back, so the
+            # training log keeps reward and completion length. (With one update per batch and no KL term,
+            # nothing else in that method depends on the mode.)
+            for key, values in self._metrics['eval'].items():
+                if key != 'num_tokens':
+                    self._metrics['train'][key].extend(values)
+            self._metrics['eval'].clear()
+        return out
 
 
 class ValCurve(TrainerCallback):

@@ -1,0 +1,10 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797539187.089469      87 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Trainable parameters: 884,736
+step 25/150 loss 0.1734
+step 50/150 loss 0.0072
+step 75/150 loss 0.0001
+step 100/150 loss 0.0001
+step 125/150 loss 0.0001
+step 150/150 loss 0.0001
+saved results/sft50_s2/adapter after 73.3 s

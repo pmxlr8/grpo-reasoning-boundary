@@ -31,7 +31,8 @@ ap.add_argument('--temperature', type=float, default=0.6)
 ap.add_argument('--top_p', type=float, default=0.95)
 ap.add_argument('--max_new', type=int, default=128)
 ap.add_argument('--batch', type=int, default=1024, help='sequences per generate call')
-ap.add_argument('--limit', type=int, default=0, help='use only the first problems (smoke tests)')
+ap.add_argument('--limit', type=int, default=0, help='use only this many problems (smoke tests or splitting a run)')
+ap.add_argument('--start', type=int, default=0, help='index of the first problem (to split one evaluation over two GPUs)')
 ap.add_argument('--seed', type=int, default=0)
 ap.add_argument('--tag', default='', help='suffix for the output file names')
 ap.add_argument('--out_dir', required=True)
@@ -41,7 +42,7 @@ model, tok = load(a.adapter, merge=True)
 
 
 def run(split):
-    rows = data.load(split)
+    rows = data.load(split)[a.start:]
     if a.limit:
         rows = rows[:a.limit]
     texts = [render(tok, r['expression']) for r in rows]

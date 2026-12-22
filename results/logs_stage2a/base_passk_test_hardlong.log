@@ -1,0 +1,30 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797539190.680896     105 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Traceback (most recent call last):
+  File "/tmp/p3/src/passk.py", line 85, in <module>
+    run(split)
+    ~~~^^^^^^^
+  File "/tmp/p3/src/passk.py", line 56, in run
+    outs = generate(model, tok, [t for t in texts[i:i + per] for _ in range(a.n)], max_new_tokens=a.max_new,
+                    bs=len(chunk) * a.n, sample=True, temperature=a.temperature, top_p=a.top_p)
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/tmp/p3/src/model.py", line 67, in generate
+    ids = model.generate(**enc, max_new_tokens=max_new_tokens, pad_token_id=tok.pad_token_id,
+                         repetition_penalty=1.0, use_cache=True, **kw)
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/generation/utils.py", line 2597, in generate
+    result = self._sample(
+        input_ids,
+    ...<5 lines>...
+        **model_kwargs,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/generation/utils.py", line 3576, in _sample
+    next_token_scores = logits_processor(input_ids, next_token_logits)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/generation/logits_process.py", line 88, in __call__
+    scores = processor(input_ids, scores)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/generation/logits_process.py", line 476, in __call__
+    sorted_logits, sorted_indices = torch.sort(scores, descending=False)
+                                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.74 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.62 GiB is free. Including non-PyTorch memory, this process has 12.94 GiB memory in use. Of the allocated memory 9.43 GiB is allocated by PyTorch, and 3.38 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

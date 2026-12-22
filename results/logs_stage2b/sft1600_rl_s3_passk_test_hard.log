@@ -1,0 +1,49 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797550109.459731     656 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+test: 16/600 problems, 35 s
+test: 32/600 problems, 70 s
+test: 48/600 problems, 105 s
+test: 64/600 problems, 141 s
+test: 80/600 problems, 178 s
+test: 96/600 problems, 214 s
+test: 112/600 problems, 250 s
+test: 128/600 problems, 270 s
+test: 144/600 problems, 290 s
+test: 160/600 problems, 326 s
+test: 176/600 problems, 363 s
+test: 192/600 problems, 399 s
+test: 208/600 problems, 436 s
+test: 224/600 problems, 468 s
+test: 240/600 problems, 505 s
+test: 256/600 problems, 540 s
+test: 272/600 problems, 577 s
+test: 288/600 problems, 613 s
+test: 304/600 problems, 650 s
+test: 320/600 problems, 686 s
+test: 336/600 problems, 722 s
+test: 352/600 problems, 759 s
+test: 368/600 problems, 795 s
+test: 384/600 problems, 831 s
+test: 400/600 problems, 868 s
+test: 416/600 problems, 904 s
+test: 432/600 problems, 941 s
+test: 448/600 problems, 977 s
+test: 464/600 problems, 1013 s
+test: 480/600 problems, 1050 s
+test: 496/600 problems, 1086 s
+test: 512/600 problems, 1123 s
+test: 528/600 problems, 1159 s
+test: 544/600 problems, 1195 s
+test: 560/600 problems, 1231 s
+test: 576/600 problems, 1264 s
+test: 592/600 problems, 1301 s
+test: 600/600 problems, 1313 s
+test greedy 0.975 | pass@k {1: 0.9725, 2: 0.977, 4: 0.9805, 8: 0.9828, 16: 0.984, 32: 0.9846, 64: 0.985}
+hard: 16/100 problems, 46 s
+hard: 32/100 problems, 87 s
+hard: 48/100 problems, 130 s
+hard: 64/100 problems, 171 s
+hard: 80/100 problems, 216 s
+hard: 96/100 problems, 258 s
+hard: 100/100 problems, 268 s
+hard greedy 0.66 | pass@k {1: 0.635, 2: 0.6869, 4: 0.7236, 8: 0.7503, 16: 0.7714, 32: 0.7859, 64: 0.79}

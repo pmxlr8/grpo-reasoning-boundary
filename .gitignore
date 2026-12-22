@@ -1,7 +1,9 @@
 __pycache__/
 *.pyc
 .DS_Store
+.ipynb_checkpoints/
 kaggle/jobs/
-results_kaggle/*/logs/*.log.tmp
-results/
 results_kaggle/
+report/*.aux
+report/*.log
+report/*.out
