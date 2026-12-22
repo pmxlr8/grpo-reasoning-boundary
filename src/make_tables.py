@@ -27,6 +27,12 @@ def main():
     get = lambda ev, rule, init, rl, G, P=None: cond.get((ev, rule, init, rl, G, P or (32 // G if G else None)))
     label = {'base': 'Base', 'sft50': 'SFT 50', 'sft200': 'SFT 200', 'sft1600': 'SFT 1600'}
     lines = []
+    test_runs = [r for r in s['runs'] if r['eval'] == 'test' and r['rule'] == 'strict']
+
+    def collapsed(init, G, P):
+        rs = [r for r in test_runs if r['init'] == init and r['rl'] and (r['G'], r['P']) == (G, P)]
+        return f'{sum(r.get("collapsed", 0) for r in rs)}/{len(rs)}' if rs else '--'
+
     # Base model at 128 and 384 tokens; GRPO with G x P = 32 (main run G = 8 first); prompts-per-step controls;
     # then each SFT start before and after GRPO. None marks a small gap between blocks.
     order = [('base', False, None, None), 'long', None, ('base', True, 8, 4), ('base', True, 4, 8), ('base', True, 16, 2), None,
@@ -48,6 +54,7 @@ def main():
             continue
         cov = f'{tl["coverage"]:.0f}' if tl else '--'
         lines.append(' & '.join([name, str(G) if rl else '--', str(P) if rl else '--', str(ts['seeds']),
+                                 collapsed(init, G, P) if rl else '--',
                                  fmt(ts, 'greedy'), fmt(ts, 'pass@1'), fmt(tl, 'pass@1'), fmt(tl, 'pass@64'), cov,
                                  fmt(hs, 'pass@1'), fmt(hs, 'pass@64'), fmt(hl, 'pass@64')]) + r' \\')
     main_table = '\n'.join(lines)

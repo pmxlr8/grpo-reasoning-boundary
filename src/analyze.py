@@ -9,6 +9,7 @@ grpo_stats.json. Two scoring rules are reported: 'strict' (the course parser, wh
 final 'FINAL: <n>' line) and 'lenient' (the last integer in the text).
 """
 import argparse
+import gzip
 import json
 import re
 from collections import defaultdict
@@ -27,6 +28,8 @@ NAME = re.compile(r'^(?P<init>base|sft\d+)(?:_s(?P<sseed>\d+))?$'
 KS = (1, 2, 4, 8, 16, 32, 64)
 COUNT = {'strict': 'c', 'lenient': 'c_lenient'}
 INITS = ('base', 'sft50', 'sft200', 'sft1600')
+ANSWER_ONLY = re.compile(r'^\s*FINAL:\s*-?\d+\s*$')  # a bare final line with no working
+COLLAPSED = 0.9  # a run counts as collapsed when more than 90% of its test samples are answer-only lines
 LABEL = {'base': 'base', 'sft50': 'SFT 50', 'sft200': 'SFT 200', 'sft1600': 'SFT 1600'}
 
 
@@ -38,6 +41,15 @@ def parse(run):
         G = int(m['G'] or 8)
         return {'init': m['rinit'], 'rl': True, 'G': G, 'P': int(m['P'] or 32 // G), 'seed': int(m['seed'])}
     return {'init': m['init'], 'rl': False, 'G': None, 'P': None, 'seed': int(m['sseed'] or 0)}
+
+
+def answer_only_share(folder):
+    """Share of the run's test samples that are a bare 'FINAL: <n>' line."""
+    path = folder / 'passk_test_samples.jsonl.gz'
+    if not path.exists():
+        return None
+    with gzip.open(path, 'rt') as f:
+        return mean(bool(ANSWER_ONLY.match(c)) for line in f for c in json.loads(line)['completions'])
 
 
 def load(results):
@@ -56,7 +68,7 @@ def load(results):
         for name in ('grpo_stats.json', 'sft_stats.json'):
             if (folder / name).exists():
                 stats = json.load(open(folder / name))
-        runs[folder.name] = {**info, 'evals': evals, 'stats': stats}
+        runs[folder.name] = {**info, 'evals': evals, 'stats': stats, 'answer_only': answer_only_share(folder)}
     return runs
 
 
@@ -91,6 +103,9 @@ def rows_for(runs):
                 for k in KS:
                     row[f'pass@{k}'] = passk(ps, k, rule)
                 if ev == 'test':
+                    if r['answer_only'] is not None:
+                        row['answer_only'] = r['answer_only']
+                        row['collapsed'] = int(r['answer_only'] > COLLAPSED)
                     row['prod pass@1'] = passk(ps, 1, rule, {'prod'})
                     row['prod pass@64'] = passk(ps, 64, rule, {'prod'})
                 start = start_of(name, runs) if r['rl'] else None
@@ -179,25 +194,28 @@ def fig_sft(runs, out):
 
 
 def fig_group_size(rows, out):
-    """GRPO from the base model: lenient test pass@1 and pass@64 against prompts per step P, one line per G."""
-    agg = group([r for r in rows if r['init'] == 'base' and r['rl'] and r['eval'] == 'test' and r['rule'] == 'lenient'],
-                ['G', 'P'])
-    if len(agg) < 2:
+    """GRPO from the base model: lenient test pass@1 and pass@64 of every run against prompts per step P.
+
+    One point per seed, because some settings split into collapsed and non-collapsed runs."""
+    sel = [r for r in rows if r['init'] == 'base' and r['rl'] and r['eval'] == 'test' and r['rule'] == 'lenient']
+    if len(sel) < 2:
         return
     base = {ev: [r for r in rows if r['run'] == 'base' and r['eval'] == ev and r['rule'] == 'lenient']
             for ev in ('test', 'test_long')}
-    fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.3), sharey=True)
+    shift = {4: 0.94, 8: 1.0, 16: 1.06}
+    fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.4), sharey=True)
     for ax, k in zip(axes, (1, 64)):
         for G, marker in ((4, 's'), (8, 'o'), (16, '^')):
-            g = sorted([x for x in agg if x['G'] == G], key=lambda x: x['P'])
+            g = [r for r in sel if r['G'] == G]
             if g:
-                ax.errorbar([x['P'] for x in g], [x[f'pass@{k}'] for x in g], yerr=[x[f'pass@{k}_sd'] for x in g],
-                            marker=marker, capsize=3, label=f'G = {G}')
+                ax.scatter([r['P'] * shift[G] for r in g], [r[f'pass@{k}'] for r in g], marker=marker, s=22, alpha=0.8,
+                           label=f'G = {G}')
         for ev, ls, label in (('test', ':', 'base, 128 tokens'), ('test_long', '--', 'base, 384 tokens')):
             if base[ev]:
                 ax.axhline(base[ev][0][f'pass@{k}'], ls=ls, c='gray', lw=1, label=label)
         ax.set_xscale('log', base=2)
         ax.set_xticks([2, 4, 8], ['2', '4', '8'])
+        ax.set_xlim(1.6, 10)
         ax.set_xlabel('prompts per step P')
         ax.set_title(f'lenient pass@{k}, test')
         ax.grid(alpha=0.3)
@@ -358,7 +376,7 @@ def main():
     order = lambda g: (g['eval'], g['rule'], INITS.index(g['init']), g['rl'], g['G'] or 0, -(g['P'] or 0))
     aggs = sorted(group(rows, ['eval', 'rule', 'init', 'rl', 'G', 'P']), key=order)
     json.dump({'runs': rows, 'conditions': aggs}, open(Path(a.results) / 'summary.json', 'w'), indent=1)
-    cols = ['init', 'rl', 'G', 'P', 'seeds', 'greedy', 'pass@1', 'pass@8', 'pass@64', 'coverage', 'gained', 'lost']
+    cols = ['init', 'rl', 'G', 'P', 'seeds', 'collapsed', 'greedy', 'pass@1', 'pass@8', 'pass@64', 'coverage', 'gained', 'lost']
     md = []
     for ev in ('test', 'test_long', 'hard', 'hard_long'):
         for rule in ('strict', 'lenient'):

@@ -57,8 +57,14 @@ cells = [
     md("## 5. Q2: group size and the collapse\n\nWith G = 8 the completions shrink to one line after about 60 steps (pilot run log)."),
     code("lh = [h for h in json.load(open(R / 'base_rl_s1' / 'grpo_stats.json'))['log_history'] if 'reward' in h]\n"
          "pd.DataFrame([{k: h[k] for k in ('step', 'reward', 'completions/mean_length')} for h in lh]).iloc[::3].round(2)"),
-    md("The control run G = 8 with P = 2 prompts per step does not collapse, like G = 16 (also P = 2)."),
-    code("pd.DataFrame([row(r, split) for split in ('test', 'hard') for r in ['base_rl_G8p2_s1', 'base_rl_G8p2_s2', 'base_rl_G16_s1', 'base_rl_G16_s2']]).round(3)"),
+    md("Control runs at a fixed G with fewer prompts per step P. G = 8 with P = 2 does not collapse, like G = 16 (also P = 2). "
+       "At G = 4 one of two seeds collapses with P = 2 and with P = 4. A run counts as collapsed when more than 90% of its "
+       "test samples are a bare FINAL line."),
+    code("ao = re.compile(r'^\\s*FINAL:\\s*-?\\d+\\s*$')\n"
+         "def answer_only(run):\n"
+         "    return sum(bool(ao.match(c)) for s in samples(run) for c in s['completions']) / sum(len(s['completions']) for s in samples(run))\n"
+         "runs = sorted(p.name for p in R.glob('base_rl*_s?'))\n"
+         "pd.DataFrame([row(r) | {'answer-only share': answer_only(r)} for r in runs]).round(3)"),
     code("display(Image(str(ROOT / 'figures' / 'group_size.png')))\ndisplay(Image(str(ROOT / 'figures' / 'training.png')))"),
     md("## 6. Q3: SFT warm starts\n\nGRPO model minus its own SFT start, paired by seed."),
     code("d = json.load(open(R / 'paired_deltas.json'))\n"
