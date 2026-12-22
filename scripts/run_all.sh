@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every training run and evaluation in the report, one after another on one GPU.
-# About 22 GPU hours on a Tesla T4. We ran the same commands on Kaggle, split into the jobs in
+# About 24 GPU hours on a Tesla T4. We ran the same commands on Kaggle, split into the jobs in
 # kaggle/plans.py (two T4 GPUs per session). Results go to results/<run>/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,6 +30,12 @@ for seed in 1 2; do
     python src/grpo.py --seed $seed --G $G --P $((32 / G)) --out results/base_rl_G${G}_s$seed
     python src/passk.py --adapter results/base_rl_G${G}_s$seed/adapter --out_dir results/base_rl_G${G}_s$seed
   done
+done
+
+# Control: G = 8 with P = 2 (16 completions per step), the same prompts per step as G = 16.
+for seed in 1 2; do
+  python src/grpo.py --seed $seed --G 8 --P 2 --out results/base_rl_G8p2_s$seed
+  python src/passk.py --adapter results/base_rl_G8p2_s$seed/adapter --out_dir results/base_rl_G8p2_s$seed
 done
 
 # Training curves (repeat of base_rl_G4_s1 and base_rl_G16_s1 with per-step metrics).

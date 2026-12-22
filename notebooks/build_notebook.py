@@ -34,24 +34,32 @@ cells = [
     md("## 4. Q1: GRPO from the base model\n\nThe base model fails the course format, so the strict parser scores it near zero. "
        "The lenient rule (last integer in the output) shows that the base model solves more problems at large k than GRPO with G = 8."),
     code("display(Image(str(ROOT / 'figures' / 'base_vs_grpo.png')))"),
-    code("def row(run, split='test', rule='c_lenient'):\n"
-         "    ps = json.load(open(R / run / f'passk_{split}.json'))['problems']\n"
-         "    return {'run': run, 'pass@1': sum(pass_at_k(p['n'], p[rule], 1) for p in ps) / len(ps),\n"
+    code("def summ(name, ps, rule='c_lenient'):\n"
+         "    return {'run': name, 'pass@1': sum(pass_at_k(p['n'], p[rule], 1) for p in ps) / len(ps),\n"
          "            'pass@64': sum(pass_at_k(p['n'], p[rule], 64) for p in ps) / len(ps),\n"
          "            'coverage': sum(p[rule] > 0 for p in ps)}\n"
+         "def row(run, split='test', rule='c_lenient'):\n"
+         "    return summ(run, json.load(open(R / run / f'passk_{split}.json'))['problems'], rule)\n"
          "pd.DataFrame([row(r) for r in ['base', 'base_rl_s1', 'base_rl_s2', 'base_rl_s3', 'base_rl_G4_s1', 'base_rl_G4_s2',\n"
          "                               'base_rl_G16_s1', 'base_rl_G16_s2']]).round(3)"),
+    md("The base model with 384 new tokens. The 600 test problems were evaluated in two halves, one per GPU."),
+    code("long = sum((json.load(open(R / 'base' / f'passk_test_long_{h}.json'))['problems'] for h in 'ab'), [])\n"
+         "hard_long = json.load(open(R / 'base' / 'passk_hard_long.json'))['problems']\n"
+         "pd.DataFrame([summ('base, 384 tokens, test', long), summ('base, 384 tokens, held-out', hard_long),\n"
+         "              summ('base, 384 tokens, test, strict', long, 'c')]).round(3)"),
     md("Samples from each model for the same problem:"),
     code("for run in ['base', 'base_rl_s1', 'base_rl_G16_s1', 'sft200_s1']:\n"
          "    s = next(x for x in samples(run) if x['expression'] == '88 * 36 - 93')\n"
          "    print(f'--- {run}: {sum(s[\"correct\"])}/64 correct (strict)')\n"
          "    print(s['completions'][0][-300:])"),
-    md("Share of base-model samples cut off by the 128-token limit (`src/truncation.py`):"),
-    code("json.load(open(R / 'truncation.json'))"),
+    md("Share of base-model samples cut off by the token limit, at 128 and 384 tokens (`src/truncation.py`):"),
+    code("json.load(open(R / 'truncation.json')) | json.load(open(R / 'truncation_long.json'))"),
     md("## 5. Q2: group size and the collapse\n\nWith G = 8 the completions shrink to one line after about 60 steps (pilot run log)."),
     code("lh = [h for h in json.load(open(R / 'base_rl_s1' / 'grpo_stats.json'))['log_history'] if 'reward' in h]\n"
          "pd.DataFrame([{k: h[k] for k in ('step', 'reward', 'completions/mean_length')} for h in lh]).iloc[::3].round(2)"),
-    code("display(Image(str(ROOT / 'figures' / 'training.png')))"),
+    md("The control run G = 8 with P = 2 prompts per step does not collapse, like G = 16 (also P = 2)."),
+    code("pd.DataFrame([row(r, split) for split in ('test', 'hard') for r in ['base_rl_G8p2_s1', 'base_rl_G8p2_s2', 'base_rl_G16_s1', 'base_rl_G16_s2']]).round(3)"),
+    code("display(Image(str(ROOT / 'figures' / 'group_size.png')))\ndisplay(Image(str(ROOT / 'figures' / 'training.png')))"),
     md("## 6. Q3: SFT warm starts\n\nGRPO model minus its own SFT start, paired by seed."),
     code("d = json.load(open(R / 'paired_deltas.json'))\n"
          "pd.DataFrame({(ev, init): {k: v for k, v in x.items() if 'each' not in k} for ev, dd in d.items() "

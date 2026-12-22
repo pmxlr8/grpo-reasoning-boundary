@@ -2,7 +2,8 @@
 
     python src/analyze.py --results results --figures figures
 
-Run folders: base, sft{n}_s{seed}, {init}_rl_s{seed} and {init}_rl_G{G}_s{seed}.
+Run folders: base, sft{n}_s{seed}, {init}_rl_s{seed}, {init}_rl_G{G}_s{seed} and {init}_rl_G{G}p{P}_s{seed}.
+GRPO uses G completions for each of P prompts per step. The defaults are G = 8 and P = 32 / G.
 Each holds passk_<split>.json files from passk.py and, for training runs, sft_stats.json or
 grpo_stats.json. Two scoring rules are reported: 'strict' (the course parser, which needs a
 final 'FINAL: <n>' line) and 'lenient' (the last integer in the text).
@@ -21,7 +22,8 @@ plt.rcParams.update({'font.size': 8, 'axes.titlesize': 8, 'legend.fontsize': 7})
 
 from metrics import pass_at_k
 
-NAME = re.compile(r'^(?P<init>base|sft\d+)(?:_s(?P<sseed>\d+))?$|^(?P<rinit>base|sft\d+)_rl(?:_G(?P<G>\d+))?_s(?P<seed>\d+)$')
+NAME = re.compile(r'^(?P<init>base|sft\d+)(?:_s(?P<sseed>\d+))?$'
+                  r'|^(?P<rinit>base|sft\d+)_rl(?:_G(?P<G>\d+)(?:p(?P<P>\d+))?)?_s(?P<seed>\d+)$')
 KS = (1, 2, 4, 8, 16, 32, 64)
 COUNT = {'strict': 'c', 'lenient': 'c_lenient'}
 INITS = ('base', 'sft50', 'sft200', 'sft1600')
@@ -33,8 +35,9 @@ def parse(run):
     if not m:
         return None
     if m['rinit']:
-        return {'init': m['rinit'], 'rl': True, 'G': int(m['G'] or 8), 'seed': int(m['seed'])}
-    return {'init': m['init'], 'rl': False, 'G': None, 'seed': int(m['sseed'] or 0)}
+        G = int(m['G'] or 8)
+        return {'init': m['rinit'], 'rl': True, 'G': G, 'P': int(m['P'] or 32 // G), 'seed': int(m['seed'])}
+    return {'init': m['init'], 'rl': False, 'G': None, 'P': None, 'seed': int(m['sseed'] or 0)}
 
 
 def load(results):
@@ -82,7 +85,7 @@ def rows_for(runs):
                 ps = d['problems']
                 if COUNT[rule] not in ps[0]:
                     continue
-                row = {'run': name, 'init': r['init'], 'rl': r['rl'], 'G': r['G'], 'seed': r['seed'], 'eval': ev,
+                row = {'run': name, 'init': r['init'], 'rl': r['rl'], 'G': r['G'], 'P': r['P'], 'seed': r['seed'], 'eval': ev,
                        'rule': rule, 'greedy': mean(p['greedy_ok' if rule == 'strict' else 'greedy_lenient_ok'] for p in ps),
                        'coverage': coverage(ps, rule), 'problems': len(ps)}
                 for k in KS:
@@ -121,9 +124,10 @@ def group(rows, keys):
     return out
 
 
-def mean_curve(runs, init, rl, ev, rule, G=8, kinds=None):
+def mean_curve(runs, init, rl, ev, rule, G=8, P=None, kinds=None):
+    P = P or 32 // G
     cs = [[passk(r['evals'][ev]['problems'], k, rule, kinds) for k in KS] for r in runs.values()
-          if r['init'] == init and r['rl'] == rl and (not rl or r['G'] == G) and ev in r['evals']]
+          if r['init'] == init and r['rl'] == rl and (not rl or (r['G'], r['P']) == (G, P)) and ev in r['evals']]
     if not cs:
         return None, 0
     return [mean(c[i] for c in cs) for i in range(len(KS))], len(cs)
@@ -175,25 +179,29 @@ def fig_sft(runs, out):
 
 
 def fig_group_size(rows, out):
-    """Group-size study: GRPO from the base model with 32 completions per step."""
-    agg = [g for g in group([r for r in rows if r['init'] == 'base' and r['rl'] and r['eval'] == 'test'
-                             and r['rule'] == 'lenient'], ['G']) if g['seeds']]
+    """GRPO from the base model: lenient test pass@1 and pass@64 against prompts per step P, one line per G."""
+    agg = group([r for r in rows if r['init'] == 'base' and r['rl'] and r['eval'] == 'test' and r['rule'] == 'lenient'],
+                ['G', 'P'])
     if len(agg) < 2:
         return
-    agg.sort(key=lambda g: g['G'])
-    fig, ax = plt.subplots(figsize=(4.2, 3))
-    for k in (1, 64):
-        ax.errorbar([g['G'] for g in agg], [g[f'pass@{k}'] for g in agg], yerr=[g[f'pass@{k}_sd'] for g in agg],
-                    marker='o', capsize=3, label=f'pass@{k}')
-    base = [r for r in rows if r['run'] == 'base' and r['eval'] == 'test' and r['rule'] == 'lenient']
-    if base:
-        ax.axhline(base[0]['pass@64'], ls=':', c='gray', label='base pass@64')
-    ax.set_xscale('log', base=2)
-    ax.set_xticks([g['G'] for g in agg], [str(g['G']) for g in agg])
-    ax.set_xlabel('group size G (32 completions per step)')
-    ax.set_ylabel('lenient pass@k, test')
-    ax.legend(fontsize=7)
-    ax.grid(alpha=0.3)
+    base = {ev: [r for r in rows if r['run'] == 'base' and r['eval'] == ev and r['rule'] == 'lenient']
+            for ev in ('test', 'test_long')}
+    fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.3), sharey=True)
+    for ax, k in zip(axes, (1, 64)):
+        for G, marker in ((4, 's'), (8, 'o'), (16, '^')):
+            g = sorted([x for x in agg if x['G'] == G], key=lambda x: x['P'])
+            if g:
+                ax.errorbar([x['P'] for x in g], [x[f'pass@{k}'] for x in g], yerr=[x[f'pass@{k}_sd'] for x in g],
+                            marker=marker, capsize=3, label=f'G = {G}')
+        for ev, ls, label in (('test', ':', 'base, 128 tokens'), ('test_long', '--', 'base, 384 tokens')):
+            if base[ev]:
+                ax.axhline(base[ev][0][f'pass@{k}'], ls=ls, c='gray', lw=1, label=label)
+        ax.set_xscale('log', base=2)
+        ax.set_xticks([2, 4, 8], ['2', '4', '8'])
+        ax.set_xlabel('prompts per step P')
+        ax.set_title(f'lenient pass@{k}, test')
+        ax.grid(alpha=0.3)
+    axes[1].legend(fontsize=6, loc='lower left')
     fig.tight_layout()
     fig.savefig(out / 'group_size.png', dpi=170)
     plt.close(fig)
@@ -226,27 +234,28 @@ def fig_transitions(runs, out):
 def fig_training(runs, out, results):
     """GRPO from the base model, seed 1: validation accuracy (all runs) and completion length per step.
 
-    The per-step length comes from the pilot run (G=8) and from repeated runs in results/curves
-    (G=4, G=16), because the stage-2 runs did not save their training metrics.
+    The per-step length comes from the pilot run (G=8, P=4), the control run G=8, P=2 and repeated runs in
+    results/curves (G=4, G=16), because the stage-2 runs did not save their training metrics.
     """
     fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.3))
-    for G, name in ((4, 'base_rl_G4_s1'), (8, 'base_rl_s1'), (16, 'base_rl_G16_s1')):
+    curves = [('G = 4, P = 8', 'base_rl_G4_s1', 'curves/G4_s1'), ('G = 8, P = 4', 'base_rl_s1', 'base_rl_s1'),
+              ('G = 16, P = 2', 'base_rl_G16_s1', 'curves/G16_s1'), ('G = 8, P = 2', 'base_rl_G8p2_s1', 'base_rl_G8p2_s1')]
+    for label, name, log in curves:
+        style = '--' if label.endswith('P = 2') and label.startswith('G = 8') else '-'
         if name in runs:
             vc = runs[name]['stats']['val_curve']
-            axes[0].plot([v['step'] for v in vc], [v['acc'] for v in vc], marker='o', ms=3, lw=1, label=f'G = {G}')
-    sources = {4: Path(results) / 'curves' / 'G4_s1' / 'grpo_stats.json', 8: Path(results) / 'base_rl_s1' / 'grpo_stats.json',
-               16: Path(results) / 'curves' / 'G16_s1' / 'grpo_stats.json'}
-    for G, f in sources.items():
+            axes[0].plot([v['step'] for v in vc], [v['acc'] for v in vc], style, marker='o', ms=3, lw=1, label=label)
+        f = Path(results) / log / 'grpo_stats.json'
         if f.exists():
             lh = [h for h in json.load(open(f))['log_history'] if 'completions/mean_length' in h]
             if lh:
-                axes[1].plot([h['step'] for h in lh], [h['completions/mean_length'] for h in lh], lw=1, label=f'G = {G}')
+                axes[1].plot([h['step'] for h in lh], [h['completions/mean_length'] for h in lh], style, lw=1, label=label)
     axes[0].set_ylabel('greedy validation accuracy')
     axes[1].set_ylabel('mean completion tokens')
     for ax in axes:
         ax.set_xlabel('GRPO step')
         ax.grid(alpha=0.3)
-        ax.legend(fontsize=7)
+    axes[1].legend(fontsize=6)
     fig.tight_layout()
     fig.savefig(out / 'training.png', dpi=170)
     plt.close(fig)
@@ -257,7 +266,7 @@ def paired_deltas(runs, ev='hard', rule='strict'):
     for init in INITS[1:]:
         d1, d64 = [], []
         for name, r in runs.items():
-            if r['init'] == init and r['rl'] and r['G'] == 8:
+            if r['init'] == init and r['rl'] and (r['G'], r['P']) == (8, 4):
                 start = start_of(name, runs)
                 if start and ev in r['evals'] and ev in runs[start]['evals']:
                     a, b = r['evals'][ev]['problems'], runs[start]['evals'][ev]['problems']
@@ -272,7 +281,7 @@ def paired_deltas(runs, ev='hard', rule='strict'):
 
 def fig_sft_size(rows, out):
     """Held-out split: pass@1 and pass@64 against the number of SFT examples, before and after GRPO."""
-    sel = [r for r in rows if r['eval'] == 'hard' and r['rule'] == 'strict' and r['init'] != 'base' and r['G'] in (None, 8)]
+    sel = [r for r in rows if r['eval'] == 'hard' and r['rule'] == 'strict' and r['init'] != 'base' and r['P'] in (None, 4)]
     agg = group(sel, ['init', 'rl'])
     if not agg:
         return
@@ -346,12 +355,12 @@ def main():
     out.mkdir(exist_ok=True)
     runs = load(a.results)
     rows = rows_for(runs)
-    order = lambda g: (g['eval'], g['rule'], INITS.index(g['init']), g['rl'], g['G'] or 0)
-    aggs = sorted(group(rows, ['eval', 'rule', 'init', 'rl', 'G']), key=order)
+    order = lambda g: (g['eval'], g['rule'], INITS.index(g['init']), g['rl'], g['G'] or 0, -(g['P'] or 0))
+    aggs = sorted(group(rows, ['eval', 'rule', 'init', 'rl', 'G', 'P']), key=order)
     json.dump({'runs': rows, 'conditions': aggs}, open(Path(a.results) / 'summary.json', 'w'), indent=1)
-    cols = ['init', 'rl', 'G', 'seeds', 'greedy', 'pass@1', 'pass@8', 'pass@64', 'coverage', 'gained', 'lost']
+    cols = ['init', 'rl', 'G', 'P', 'seeds', 'greedy', 'pass@1', 'pass@8', 'pass@64', 'coverage', 'gained', 'lost']
     md = []
-    for ev in ('test', 'test_long', 'hard'):
+    for ev in ('test', 'test_long', 'hard', 'hard_long'):
         for rule in ('strict', 'lenient'):
             sel = [g for g in aggs if g['eval'] == ev and g['rule'] == rule]
             if sel:

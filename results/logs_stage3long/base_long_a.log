@@ -1,0 +1,41 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797938439.269156      90 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+test: 8/300 problems, 127 s
+test: 16/300 problems, 259 s
+test: 24/300 problems, 392 s
+test: 32/300 problems, 526 s
+test: 40/300 problems, 659 s
+test: 48/300 problems, 793 s
+test: 56/300 problems, 926 s
+test: 64/300 problems, 1059 s
+test: 72/300 problems, 1193 s
+test: 80/300 problems, 1326 s
+test: 88/300 problems, 1459 s
+test: 96/300 problems, 1593 s
+test: 104/300 problems, 1704 s
+test: 112/300 problems, 1837 s
+test: 120/300 problems, 1971 s
+test: 128/300 problems, 2104 s
+test: 136/300 problems, 2230 s
+test: 144/300 problems, 2363 s
+test: 152/300 problems, 2496 s
+test: 160/300 problems, 2629 s
+test: 168/300 problems, 2762 s
+test: 176/300 problems, 2895 s
+test: 184/300 problems, 3028 s
+test: 192/300 problems, 3161 s
+test: 200/300 problems, 3294 s
+test: 208/300 problems, 3427 s
+test: 216/300 problems, 3560 s
+test: 224/300 problems, 3693 s
+test: 232/300 problems, 3827 s
+test: 240/300 problems, 3960 s
+test: 248/300 problems, 4093 s
+test: 256/300 problems, 4226 s
+test: 264/300 problems, 4359 s
+test: 272/300 problems, 4492 s
+test: 280/300 problems, 4625 s
+test: 288/300 problems, 4759 s
+test: 296/300 problems, 4892 s
+test: 300/300 problems, 4961 s
+test greedy 0.0033 | pass@k {1: 0.0086, 2: 0.0172, 4: 0.0338, 8: 0.0657, 16: 0.1242, 32: 0.2238, 64: 0.3733}

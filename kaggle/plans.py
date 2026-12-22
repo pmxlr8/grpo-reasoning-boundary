@@ -70,4 +70,10 @@ PLANS = {
         rl('base', 1, extra='--G 8 --P 2 ', tag='_G8p2'),
         rl('base', 2, extra='--G 8 --P 2 ', tag='_G8p2'),
     ]},
+    # Prompts per step at G = 4: P = 2 and P = 4 (P = 8 is the group-size study). Tests whether the
+    # number of prompts per step, not G, decides the collapse.
+    'psweep': {'user': 'pmxlr8', 'queues': [
+        rl('base', 1, extra='--G 4 --P 2 ', tag='_G4p2') + rl('base', 2, extra='--G 4 --P 4 ', tag='_G4p4'),
+        rl('base', 1, extra='--G 4 --P 4 ', tag='_G4p4') + rl('base', 2, extra='--G 4 --P 2 ', tag='_G4p2'),
+    ]},
 }
