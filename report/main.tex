@@ -5,7 +5,7 @@
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!44!black,
 pdftitle={Sharpening or Expanding? GRPO, Group Size and Supervised Warm Starts on Arithmetic},
-pdfauthor={Pranjal Mishra}]{hyperref}
+pdfauthor={Pranjal Mishra, Devansh Vikram}]{hyperref}
 \input{tables}
 \input{numbers}
 \renewcommand{\ttdefault}{cmtt}
@@ -29,7 +29,7 @@ pdfauthor={Pranjal Mishra}]{hyperref}
 {\LARGE\bfseries Sharpening or Expanding? GRPO, Group Size and\\[3pt]
 Supervised Warm Starts on Multi-Step Arithmetic\par}
 \vspace{10pt}
-{\large Pranjal Mishra (pm4084)\par}
+{\large Pranjal Mishra (pm4084) \quad Devansh Vikram (dv2482)\par}
 \vspace{4pt}
 New York University, Tandon School of Engineering\\[2pt]
 CS-GY 6953 Deep Learning, Fall 2026 \quad $\cdot$ \quad Project 3\\[4pt]
@@ -216,7 +216,7 @@ The SFT models follow the split and fail in its arithmetic. On test products, su
 On multi-step arithmetic with a 0.5B model, GRPO from the base model reproduces the reported trade once the base model is measured fairly: higher \pk{1}, and at $k{=}64$ no clear gain in solvable problems over the base model, which covers 585 of 600 test and 92 of 100 held-out problems when it can finish its derivations. GRPO from the base model collapsed to answer-only outputs in 7 of 13 runs. Fewer prompts per step made this much less likely, but at $G{=}4$ the seed decided. After SFT, GRPO helps a weak warm start on held-out three-digit problems and slightly narrows a strong one, and no trained model reaches the base model's held-out \pk{64}. Next steps are to find why fewer prompts per step make the collapse less likely, with more seeds per setting, and to repeat the study with a binary reward.
 
 \section*{Contributions and acknowledgments}
-Pranjal Mishra worked alone on this project. He chose the research question and the studies, reviewed the code, the results and this report, and ran the experiments on Kaggle. The answer parser and reward come from the course's Project~2 starter kit \cite{course}. \input{ainote}
+Pranjal Mishra chose the research question and the studies, reviewed the code and the results, and ran the experiments on Kaggle. Devansh Vikram reviewed the report and the repository and suggested corrections to the claims and to the scoring labels. The answer parser and reward come from the course's Project~2 starter kit \cite{course}. \input{ainote}
 
 \begin{thebibliography}{9}
 \small

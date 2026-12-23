@@ -1,6 +1,6 @@
 # Sharpening or expanding? GRPO, group size and SFT warm starts on arithmetic
 
-NYU CS-GY 6953 Deep Learning, Fall 2026 · Project 3 · Pranjal Mishra (pm4084)
+NYU CS-GY 6953 Deep Learning, Fall 2026 · Project 3 · Pranjal Mishra (pm4084), Devansh Vikram (dv2482)
 
 Report: [report/main.pdf](report/main.pdf) · Results notebook: [notebooks/results.ipynb](notebooks/results.ipynb)
 
